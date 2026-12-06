@@ -1,0 +1,837 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage[expansion=false]{microtype}
+\usepackage{enumitem}
+\usepackage{url}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\urlstyle{same}
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\leandecl}[1]{\href{https://github.com/shubhamphal/mathoverflow-313558/blob/main/Mathoverflow313558.lean\#L#1}{\texttt{Mathoverflow313558.lean:\#L#1}}}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\numberwithin{equation}{section}
+
+\begin{document}
+
+\title[Distinguishing Index of Finite Connected and Biconnected Graphs]{A Sharp Degree Bound for the Distinguishing Index\\of Finite Connected and Biconnected Graphs}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05C15, 05C25; Secondary 05E18, 05C05}
+\keywords{Distinguishing index, distinguishing edge-colouring, symmetry breaking, graph automorphism, biconnected graph, depth-first search tree, tree center}
+
+\begin{abstract}
+A not necessarily proper edge-colouring of a simple graph $G$ is called \emph{distinguishing} if the identity is the only automorphism of $G$ that preserves the colour of every edge, and the \emph{distinguishing index} $D'(G)$ is the least number of colours in such an edge-colouring. We prove that every finite connected simple graph $G$ with minimum degree $\delta \ge 2$ and maximum degree $\Delta$ satisfies $D'(G) \le 1 + \lceil \Delta^{1/\delta} \rceil$, establishing a sharp upper bound in terms of minimum and maximum degree and resolving in particular the corresponding problem for finite biconnected graphs. More precisely, we show that for every integer $m \ge 2$ and every finite connected simple graph $G = (V, E)$ with $\delta \ge 2$ and $\Delta \le m^\delta$, there exist a distinguishing edge-colouring $c : E \to \{0, 1, \ldots, m\}$ and a vertex subset $I \subseteq V$ whose complement $L = V \setminus I$ is nonempty and independent such that the edges of top colour $m$ lie entirely inside $I$ and form a spanning tree $T$ of $I$. The proof partitions $V$ into the internal vertices $I$ and leaves $L$ of a depth-first search spanning tree rooted at a non-cut vertex $r$, so that $r$ is a leaf of $T$, every vertex of $L$ sends at least $\delta$ edges into $I$ whose endpoints have pairwise distinct depths, and no edge joins two vertices of $L$. Assigning colour $m$ to $T$ restricts every colour-preserving automorphism to an automorphism of $T$; recursively defined anchor-relative tree codes on the remaining $m$ colours achieve at least $m^\delta$ distinct realizations on every non-root branch of $T$, allowing sibling branches to be made pairwise non-isomorphic while breaking symmetry at either the root $r$ or the Jordan center of $T$ according to whether any leaf of $L$ is adjacent to $r$. As immediate corollaries we obtain $D'(G) \le 3$ whenever $\delta \ge 2$ and $\Delta \le 2^\delta$, recovering the three-colour bound for finite connected regular graphs of degree at least $2$ and the bound $1 + \lceil \sqrt{\Delta} \rceil$ for finite connected graphs without pendant edges. Finally, we give a self-contained proof that the complete bipartite graphs $K_{d, q}$ satisfy $D'(K_{d, q}) = m + 1 = 1 + \lceil \Delta^{1/\delta} \rceil$ for all integers $d, m \ge 2$, $k \ge 0$, and $q$ with $m^k < d$ and $m^d - k \le q \le m^d$, demonstrating sharpness across all minimum degrees and colour counts.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The Problem and Historical Background}\label{subsec:hist}
+
+Throughout this paper, all graphs are simple and undirected, and unless explicitly stated otherwise all graphs are finite. Given a graph $G = (V, E)$ with automorphism group $\mathrm{Aut}(G)$ and a positive integer $k$, an edge-colouring $c : E \to \{0, 1, \ldots, k - 1\}$ (not required to be proper) is \emph{distinguishing} (or \emph{asymmetric}) if every $\varphi \in \mathrm{Aut}(G)$ satisfying $c(\{\varphi(u), \varphi(v)\}) = c(\{u, v\})$ for all $\{u, v\} \in E$ is the identity automorphism. Whenever $G$ admits no connected component isomorphic to $K_2$ and at most one isolated vertex, a distinguishing edge-colouring exists; the least number of colours in such a colouring is the \emph{distinguishing index} $D'(G)$, introduced by Rafa{\l} Kalinowski and Monika Pil\'sniak~\cite{KP15} as the edge analogue of the vertex distinguishing number $D(G)$ of Michael O. Albertson and Karen L. Collins~\cite{AC96}.
+
+Writing $\delta = \delta(G)$ and $\Delta = \Delta(G)$ for the minimum and maximum degrees of a finite connected graph $G$, the foundational Brooks-type bound of Kalinowski and Pil\'sniak~\cite{KP15} asserts that every connected graph $G$ on $|V| \ge 3$ vertices satisfies $D'(G) \le \Delta$ except for $C_3$, $C_4$, and $C_5$ (for which $D'(G) = 3 = \Delta + 1$), sharpened by Pil\'sniak~\cite[Theorem~2.8]{Pil17} for $\Delta \ge 3$ to $D'(G) \le \Delta - 1$ unless $G$ is $K_4$, $K_{3, 3}$, or a symmetric or bisymmetric tree (where $D'(G) = \Delta$). When small degrees are forbidden, however, $D'(G)$ drops dramatically below $\Delta$. Three principal regimes were established in the literature:
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \emph{Absence of pendant edges ($\delta \ge 2$, worst case $\delta = 2$).} Wilfried Imrich, Rafa{\l} Kalinowski, Monika Pil\'sniak, and Mariusz Wo\'zniak~\cite[Theorem~1.5, p.~118]{IKPW20} proved that every connected graph $G$ (finite or infinite) without pendant edges and with finite maximum degree $\Delta \ge 2$ satisfies
+\[
+D'(G) \le 1 + \lceil \sqrt{\Delta} \rceil,
+\]
+which is sharp for all complete bipartite graphs $K_{2, m^2}$ ($m \ge 2$).
+\item \emph{Regular graphs ($\delta = \Delta = d$).} Pil\'sniak~\cite{Pil17} showed that $D'(G) \le 3$ for finite connected regular graphs in several basic families (including traceable graphs of order at least $7$ and claw-free graphs), and Florian Lehner, Monika Pil\'sniak, and Marcin Stawiski~\cite{LPS20,LPS22} proved that every connected $d$-regular graph (finite or infinite) of finite degree $d \ge 2$ satisfies $D'(G) \le 3$ (in fact $D'(G) \le 3$ for all connected regular graphs of arbitrary cardinality other than $K_2$).
+\item \emph{Linearly bounded degree spread ($\Delta \le 2\delta$).} Mariusz Grech and Andrzej Kisielewicz~\cite{GK22} extended the three-colour bound beyond regular graphs by proving that every finite connected graph $G$ of order at least $6$ with $2 \le \delta$ and $\Delta \le 2\delta$ satisfies $D'(G) \le 3$ (and even at $\delta \ge 2$, the small connected graphs $C_3$, $C_4$, $C_5$, $K_4$ also satisfy $D'(G) = 3$).
+\end{enumerate}
+
+A single sharp bound interpolating between $1 + \lceil \sqrt{\Delta} \rceil$ at $\delta = 2$ and $3$ at $\delta = \Delta$ across all pairs $(\delta, \Delta)$ with $2 \le \delta \le \Delta$ is the root bound
+\begin{equation}\label{eq:1}
+D'(G) \le 1 + \lceil \Delta^{1/\delta} \rceil.
+\end{equation}
+
+On 7 April 2018, Wilfried Imrich, Rafa{\l} Kalinowski, and Monika Pil\'sniak inscribed the biconnected case of~\eqref{eq:1} on page 21 of Volume 1 of \emph{The Lviv Scottish Book}~\cite{IKP18}; on 23 October 2018 (edited 28 October 2018), the problem was posted on MathOverflow under the verbatim account name Lviv Scottish Book with the title \emph{Minimal number of colours in distinguishing colouring of biconnected graphs}~\cite{LSB18}, asking whether every finite biconnected graph $G$ admits a distinguishing edge-colouring with $1 + \lceil \Delta^{1/\delta} \rceil$ colours. Prior to the present work, the question remained open with no posted answers and seven comments. More generally, dropping $2$-connectivity down to ordinary connectivity and minimum degree $\delta \ge 2$, inequality~\eqref{eq:1} was formulated by Monika Pil\'sniak and Mariusz Wo\'zniak (as recorded in~\cite[p.~119, Footnote~1]{IKPW20}), independently by Saeid Alikhani and Samaneh Soltani~\cite{AS17}, and stated as an open conjecture (for connected graphs of finite maximum degree $\Delta$ and minimum degree $\delta \ge 2$) by Imrich, Kalinowski, Pil\'sniak, and Wo\'zniak~\cite[Conjecture~1.6, first part, p.~119]{IKPW20} and by Lehner, Pil\'sniak, and Stawiski~\cite[Section~1, first part]{LPS20}. As observed in~\cite[p.~119, Footnote~1]{IKPW20}, the unpublished preprint~\cite{AS17} proposed a proof of~\eqref{eq:1} for finite connected graphs with $\delta \ge 2$ whose argument turned out to contain an unfixable flaw (see Remark~\ref{rem:layers} below).
+
+\subsection{Main Results}\label{subsec:main}
+
+In this paper we prove inequality~\eqref{eq:1} in full generality for all finite connected simple graphs of minimum degree $\delta \ge 2$, and in particular answer the biconnected problem of~\cite{IKP18,LSB18} in the affirmative. For a graph $G = (V, E)$, an edge-colouring $c : E \to \{0, 1, \ldots, k - 1\}$, and a colour $a \in \{0, 1, \ldots, k - 1\}$, write $G_{c, a} = (V, c^{-1}(a))$ for the spanning subgraph of colour-$a$ edges. We say that an $(m + 1)$-edge-colouring $c : E \to \{0, 1, \ldots, m\}$ has \emph{blue trunk} $I \subseteq V$ if:
+
+\begin{itemize}[leftmargin=1.8em]
+\item the complement $L = V \setminus I$ is nonempty and independent in $G$ (no edge of $G$ has both endpoints in $L$);
+\item every edge $e \in E$ with $c(e) = m$ has both endpoints in $I$; and
+\item the induced subgraph $G_{c, m}[I]$ is a tree on $I$.
+\end{itemize}
+
+Thinking of the top colour $m$ as \emph{blue} and the remaining palette $\{0, 1, \ldots, m - 1\}$ of size $m$ as the \emph{non-blue} colours, a blue trunk isolates the top colour on a single induced tree $T = G_{c, m}[I]$ dominating the nonempty independent set $L$, while every non-trunk edge inside $I$ and every leaf-to-trunk edge between $L$ and $I$ receives a colour in $\{0, 1, \ldots, m - 1\}$. Our structural main theorem is the following.
+
+\begin{theorem}[Blue-Trunk Distinguishing Colouring Theorem]\label{thm:trunk}
+Let $G = (V, E)$ be a finite connected simple graph with minimum degree $\delta = \delta(G) \ge 2$, and let $m \ge 2$ be an integer satisfying $\Delta(G) \le m^\delta$. Then $G$ admits a distinguishing $(m + 1)$-edge-colouring $c : E \to \{0, 1, \ldots, m\}$ together with a subset $I \subseteq V$ such that $c$ has blue trunk $I$.
+\end{theorem}
+
+Setting $m = \lceil \Delta^{1/\delta} \rceil$ (which automatically satisfies $m \ge 2$ and $\Delta \le m^\delta$ since $2 \le \delta \le \Delta$) yields the finite case of the conjecture of Pil\'sniak and Wo\'zniak, Alikhani and Soltani~\cite{AS17}, Imrich, Kalinowski, Pil\'sniak, and Wo\'zniak~\cite[Conjecture~1.6, first part]{IKPW20}, and Lehner, Pil\'sniak, and Stawiski~\cite[Section~1, first part]{LPS20}.
+
+\begin{theorem}[Finite Connected Distinguishing Index Theorem]\label{thm:conn}
+Every finite connected simple graph $G$ with minimum degree $\delta \ge 2$ and maximum degree $\Delta$ admits a distinguishing edge-colouring with $1 + \lceil \Delta^{1/\delta} \rceil$ colours; that is, $D'(G) \le 1 + \lceil \Delta^{1/\delta} \rceil$.
+\end{theorem}
+
+Recall that a finite simple graph $G = (V, E)$ is \emph{biconnected} (or $2$-connected) if $|V| \ge 3$, $G$ is connected, and the vertex-deleted induced subgraph $G - v = G[V \setminus \{v\}]$ is connected for every $v \in V$. Since every finite biconnected graph has minimum degree $\delta \ge 2$, Theorem~\ref{thm:conn} immediately settles the problem of Imrich, Kalinowski, and Pil\'sniak~\cite{IKP18} and Lviv Scottish Book~\cite{LSB18}.
+
+\begin{theorem}[Distinguishing Index of Finite Biconnected Graphs]\label{thm:biconn}
+Every finite biconnected simple graph $G$ with minimum degree $\delta$ and maximum degree $\Delta$ admits a distinguishing edge-colouring with $1 + \lceil \Delta^{1/\delta} \rceil$ colours.
+\end{theorem}
+
+Specializing Theorem~\ref{thm:trunk} to $m = 2$, to $d$-regular graphs, and to the monotonicity $\Delta^{1/\delta} \le \Delta^{1/2}$ for $\delta \ge 2$ yields three notable consequences: an exponential widening of the finite three-colour regime from $\Delta \le 2\delta$~\cite{GK22} to the sharp threshold $\Delta \le 2^\delta$, along with unified finite proofs of the regular three-colour bound~\cite{LPS20,LPS22} and the pendant-free square-root bound~\cite[Theorem~1.5]{IKPW20} (summarized in Table~\ref{tab:1}).
+
+\begin{corollary}\label{cor:spec}
+Let $G$ be a finite connected simple graph.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Sharp exponential three-colour theorem.) If $\delta(G) \ge 2$ and $\Delta(G) \le 2^{\delta(G)}$, then $G$ admits a distinguishing $3$-edge-colouring.
+\item (Finite connected regular graphs~\cite{LPS20,LPS22}.) If $G$ is $d$-regular for some integer $d \ge 2$, then $G$ admits a distinguishing $3$-edge-colouring.
+\item (Finite pendant-free graphs~\cite[Theorem~1.5]{IKPW20}.) If $\delta(G) \ge 2$, then $G$ admits a distinguishing edge-colouring with $1 + \lceil \sqrt{\Delta(G)} \rceil$ colours.
+\end{enumerate}
+\end{corollary}
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of degree-based upper bounds on $D'(G)$ for finite connected graphs.}\label{tab:1}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lcll}
+\hline
+Regime on finite connected $G$ & Bound & Equality / sharpness examples & Source \\
+\hline
+$|V| \ge 3$, $G \notin \{C_3, C_4, C_5\}$ & $\Delta$ & $K_4$, $K_{3, 3}$, sym./bisym.\ trees & \cite{KP15,Pil17} \\
+$\delta \ge 2$ (pendant-free) & $1 + \lceil \sqrt{\Delta} \rceil$ & $K_{2, m^2}$ ($m \ge 2$) & \cite{IKPW20} \\
+$\delta = \Delta = d \ge 2$ (regular) & $3$ & $C_3$, $C_4$, $C_5$, $K_4$, $K_{3, 3}$ & \cite{LPS20,LPS22} \\
+$|V| \ge 6$, $\delta \ge 2$, $\Delta \le 2\delta$ & $3$ & sub-exponential regime & \cite{GK22} \\
+$\delta \ge 2$, $\Delta \le 2^\delta$ & $3$ & $K_{d, 2^d}$ ($d \ge 2$) & Corollary~\ref{cor:spec}(1) \\
+$\delta \ge 2$, all $\Delta \ge \delta$ & $1 + \lceil \Delta^{1/\delta} \rceil$ & $K_{d, q}$, $m^d - k \le q \le m^d$, $m^k < d$ & Theorems~\ref{thm:trunk}--\ref{thm:biconn} \\
+\hline
+\end{tabular}
+\end{table}
+
+For sharpness, recall that $D'(K_{d, q})$ was determined by Michael J. Fisher and Garth Isaak~\cite{FI08} and independently (via line graphs of complete bipartite graphs, equivalently Cartesian products $K_d \square K_q$) by Wilfried Imrich, Janja Jerebic, and Sandi Klav\v{z}ar~\cite{IJK08}. As pointed out by Lehner, Pil\'sniak, and Stawiski~\cite[Section~1]{LPS20}, these exact values imply that $D'(K_{d, q}) = m + 1 = 1 + \lceil \Delta^{1/\delta} \rceil$ holds not only at the exact prime-power-like endpoints $q = m^d$ ($d, m \ge 2$), but throughout the entire sub-power window $m^d - k \le q \le m^d$ whenever $m^k < d$ (equivalently $k \le \lceil \log_m d \rceil - 1$). In particular, while Conjecture~1.6 of~\cite{IKPW20} additionally suggested that for $\delta \ge 2$ equality in~\eqref{eq:1} holds only for $K_{\delta, m^\delta}$ and finitely many small graphs ($C_3, C_5, K_4, K_{3, 3}$), the sub-power graphs $K_{d, m^d - k}$ with $1 \le k$ and $m^k < d$ (for instance $K_{3, 7}$ at $d = 3, m = 2, k = 1$, where $D'(K_{3, 7}) = 3 = 1 + \lceil 7^{1/3} \rceil$) form infinitely many further biconnected graphs attaining equality in Theorems~\ref{thm:trunk}--\ref{thm:biconn} and Corollary~\ref{cor:spec}(1). For completeness and to make the sharpness statement completely self-contained, we include a short elementary proof and formalization of this entire sharpness window in Section~\ref{sec:sharp}.
+
+\begin{theorem}[Complete-Bipartite Sharpness Window; cf.~\cite{FI08,IJK08,LPS20}]\label{thm:sharp}
+Let $d \ge 2$, $m \ge 2$, $k \ge 0$, and $q$ be integers satisfying $m^k < d$ and $m^d - k \le q \le m^d$. Then the complete bipartite graph $K_{d, q}$ is biconnected, satisfies $\delta(K_{d, q}) = d$, $\Delta(K_{d, q}) = q$, and $1 + \lceil \Delta(K_{d, q})^{1/\delta(K_{d, q})} \rceil = m + 1$, admits a distinguishing $(m + 1)$-edge-colouring, and admits no distinguishing $m$-edge-colouring. Hence $D'(K_{d, q}) = m + 1 = 1 + \lceil \Delta(K_{d, q})^{1/\delta(K_{d, q})} \rceil$.
+\end{theorem}
+
+\subsection{Proof Architecture and Remarks}\label{subsec:arch}
+
+Set $M = m^\delta$, so that $\delta \ge 2$, $m \ge 2$, $M \ge 4$, and $\delta(G) \ge \delta$, $\Delta(G) \le M$. Since $\delta \ge 2$, the graph $G$ has $|V| \ge 3$ vertices. The proof of Theorem~\ref{thm:trunk} has four stages.
+
+\emph{Stage 1: Non-cut-rooted depth-first search trunk.} Choose a vertex $r \in V$ of maximum distance from an arbitrary base vertex; then $G - r$ is connected (Lemma~\ref{lem:noncut}). Running depth-first search from $r$ yields a spanning tree $T_{\mathrm{DFS}}$ of $G$ with parent map $\mathrm{par}$ and depth map $\mathrm{dep}$ in which $r$ has a \emph{unique} child $r_1$ and every edge of $G$ joins an ancestor to a descendant (Proposition~\ref{prop:dfs}). Let $L \subseteq V \setminus \{r\}$ be the set of leaves of $T_{\mathrm{DFS}}$ and $I = V \setminus L$ its complement, and let $T$ be the induced subtree of $T_{\mathrm{DFS}}$ on $I$. This partition gives five decisive simultaneous properties (Proposition~\ref{prop:trunk}):
+
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $L$ is nonempty and \emph{independent} in $G$, so the incident edge bundles $\{E_G(\ell) : \ell \in L\}$ are pairwise disjoint and can be coloured in $\{0, \ldots, m - 1\}$ completely independently of one another;
+\item for every $\ell \in L$, all neighbors of $\ell$ lie in $I$ along the ancestor chain from $r$ to $\mathrm{par}(\ell)$, hence have \emph{pairwise distinct depths} and cardinality $\deg_G(\ell) \ge \delta$ (giving in particular $|I| \ge \delta \ge 2$);
+\item the root $r$ belongs to $I$, its unique child $r_1$ also belongs to $I$ (since $\deg_G(r_1) \ge 2$), and $r$ has degree $1$ in $T$;
+\item every non-root vertex $u \in I \setminus \{r\}$ has strictly fewer than $M$ children in $T_{\mathrm{DFS}}$ (since $\mathrm{par}(u)$ occupies one incident edge of $u$ and $\deg_G(u) \le M$), so both its internal-child set $\mathrm{ch}_I(u)$ and its leaf-child set $\mathrm{ch}_L(u)$ have size at most $M - 1$; and
+\item assigning colour $m$ exclusively to the edges of $T$, colour $0$ to all non-$T$ edges inside $I$, and arbitrary colours in $\{0, \ldots, m - 1\}$ to the leaf-to-trunk edges forces every colour-preserving $\varphi \in \mathrm{Aut}(G)$ to preserve $I$ and $L$ setwise and restrict to an automorphism $\psi \in \mathrm{Aut}(T)$, while automatically producing a blue trunk $I$.
+\end{enumerate}
+
+\emph{Stage 2: Anchor-relative intrinsic tree codes and uniform $M$-abundance.} Let $W_{\mathrm{leaf}} = \{w \in I \setminus \{r\} : \mathrm{ch}_I(w) = \varnothing\}$ be the set of non-root leaves of $T$. Every $w \in W_{\mathrm{leaf}}$ satisfies $1 \le |\mathrm{ch}_L(w)| < M$ and $\mathrm{ch}_L(w) = N_G(w) \cap L$. Moreover, the tree $T$ alone need not distinguish $r$ from the vertices of $W_{\mathrm{leaf}}$: both have degree $1$ in $T$. Given any \emph{anchor} $z \in I$ fixed by $\psi$, however, we associate to each oriented edge $(p, u)$ of $T$ an isomorphism-invariant rooted tree code $\mathrm{code}_{c, z}(p, u)$ defined strictly from $G$, $T$, $c$, and $z$ (Section~\ref{sec:codes}): at each vertex $u$ of the branch with $\deg_T(u) = 1$, we record the multiset over $\ell \in N_G(u) \cap L$ of the sets
+\begin{equation}\label{eq:2}
+\mathrm{rec}_{c, z, u}(\ell) = \bigl\{\bigl(\mathbf{1}_{y \in P_T(z, u) \setminus \{z\}},\, \mathrm{dist}_T(z, y),\, c(\{\ell, y\})\bigr) : y \in I,\, \{\ell, y\} \in E\bigr\},
+\end{equation}
+where $P_T(z, u)$ is the vertex set of the unique path from $z$ to $u$ in $T$. When $z$ is a strict ancestor of $v \in W_{\mathrm{leaf}}$ and $\ell \in \mathrm{ch}_L(v)$, every $y \in N_G(\ell)$ is an ancestor of $v$ and hence is comparable with $z$: if $y$ lies strictly between $z$ and $v$, its flag is $1$ and $\mathrm{dist}_T(z, y) = \mathrm{dep}(y) - \mathrm{dep}(z)$; otherwise $y$ is an ancestor of $z$, its flag is $0$, and $\mathrm{dist}_T(z, y) = \mathrm{dep}(z) - \mathrm{dep}(y)$. Thus the pair $(\mathbf{1}_{y \in P_T(z, v) \setminus \{z\}}, \mathrm{dist}_T(z, y))$ determines $y$ uniquely on $N_G(\ell)$ (Lemma~\ref{lem:flag}), making all $m^{\deg_G(\ell)} \ge m^\delta = M$ colourings of $E_G(\ell)$ yield pairwise distinct records $\mathrm{rec}_{c, z, v}(\ell)$. An elementary uniform transversal lemma (Lemma~\ref{lem:abund}) states that whenever $1 \le k < M$ and each of $k$ sets has size at least $M$, one can form at least $M$ pairwise distinct $k$-element subsets consisting of pairwise distinct representatives. Applying Lemma~\ref{lem:abund} first across $\mathrm{ch}_L(v)$ for $v \in W_{\mathrm{leaf}}$ and then inductively across $\mathrm{ch}_I(v)$ for internal $v \in I \setminus (\{r\} \cup W_{\mathrm{leaf}})$ shows that \emph{every} non-root vertex $v \in I$ strictly below $z$ realizes at least $M$ distinct internally rigid codes $\mathrm{code}_{c, z}(\mathrm{par}(v), v)$ by varying only leaf edges attached to descendants of $v$ in $W_{\mathrm{leaf}}$ (Proposition~\ref{prop:subabund}), with all non-leaf-attached bundles held rigid.
+
+\emph{Stage 3: Breaking the symmetry of $r$ when a leaf sees $r$ (Cases A, B1, B2).} Notice that every $\ell \in L$ is adjacent to at least one degree-$1$ vertex of $T$ (namely $\mathrm{par}(\ell) \in W_{\mathrm{leaf}}$ when $|I| \ge 3$, or both $r$ and $r_1$ when $|I| = 2$), and can be adjacent to at most \emph{two} degree-$1$ vertices of $T$: $\mathrm{par}(\ell)$ and $r$. Consequently, when $|I| \ge 3$, the set
+\begin{equation}\label{eq:3}
+L_2 = \bigl\{\ell \in L : |\{y \in I : \{\ell, y\} \in E \text{ and } \deg_T(y) = 1\}| = 2\bigr\} = \bigsqcup_{w \in W_{\mathrm{leaf}}} \{\ell \in \mathrm{ch}_L(w) : \{\ell, r\} \in E\}
+\end{equation}
+is invariant under every colour-preserving automorphism.
+
+\begin{itemize}[leftmargin=1.8em]
+\item In \emph{Case~A} ($|I| = 2$, so $I = \{r, r_1\}$ and $\delta = 2$), every leaf $\ell \in L = \mathrm{ch}_L(r_1)$ is adjacent to both $r$ and $r_1$, and $1 \le |L| \le M - 1 = m^2 - 1$. Lemma~\ref{lem:asym} chooses $|L|$ pairwise distinct pairs in $\{0, \ldots, m - 1\}^2$ in which colour $1$ appears strictly fewer times on the $r$-coordinate than on the $r_1$-coordinate, forbidding $\psi$ from swapping $r$ and $r_1$ while distinguishing all leaves.
+\item In \emph{Case~B1} ($|I| \ge 3$, $L_2 \ne \varnothing$, and at least two distinct vertices of $W_{\mathrm{leaf}}$ have a leaf child in $L_2$), any $r$-good colouring of the subtree at $r_1$ already forces $\psi(r) = r$: if $\psi(r) = w \ne r$, then $\deg_T(w) = 1$ gives $w \in W_{\mathrm{leaf}}$, and since $r$ is adjacent to every vertex of $L_2$ and $\varphi(L_2) = L_2$, $w$ would also be adjacent to every vertex of $L_2$, forcing $L_2 \subseteq \mathrm{ch}_L(w)$ and contradicting that $L_2$ meets two disjoint sets $\mathrm{ch}_L(w_1)$ and $\mathrm{ch}_L(w_2)$.
+\item In \emph{Case~B2} ($|I| \ge 3$, $L_2 \ne \varnothing$, and a unique $w_0 \in W_{\mathrm{leaf}}$ meets $L_2$, so $L_2 \subseteq \mathrm{ch}_L(w_0)$), we partition $L_2$ by exact neighborhood $U = N_G(\ell)$. Because $w_0 \ne r$, every such class has size at most $|\mathrm{ch}_L(w_0)| \le M - 1 < m^{|U|}$ and contains both $r$ and $w_0$ in $U$, so Lemma~\ref{lem:asym} assigns pairwise distinct local colourings on each class in which colour $1$ appears strictly fewer times on edges to $r$ than on edges to $w_0$, while the remaining leaves of $\mathrm{ch}_L(w_0) \setminus L_2$ keep pairwise distinct base colourings. Splicing sibling branches upward along the path from $w_0$ to $r_1$ (avoiding the single already-coloured path branch at each step via $(|\mathrm{ch}_I(p)| - 1) + 1 = |\mathrm{ch}_I(p)| \le M - 1 < M$) makes the whole subtree at $r_1$ internally rigid relative to anchor $r$ without altering $w_0$. Any $\varphi$ with $\psi(r) \ne r$ must satisfy $\psi(r) = w_0$ (as $w_0$ is the unique vertex of $W_{\mathrm{leaf}}$ meeting $L_2$), which would biject $\{\ell \in L_2 : c(\{\ell, r\}) = 1\}$ onto $\{\ell \in L_2 : c(\{\ell, w_0\}) = 1\}$ and violate the strict colour-$1$ bias between $r$ and $w_0$.
+\end{itemize}
+
+\emph{Stage 4: Anchoring at the Jordan center of $T$ when $L_2 = \varnothing$ (Cases C1, C2).} When $|I| \ge 3$ and $L_2 = \varnothing$, no leaf attached to any vertex of $W_{\mathrm{leaf}}$ is adjacent to $r$; any leaf adjacent to $r$ is attached to an internal vertex outside $W_{\mathrm{leaf}}$, whose incident leaf edges remain permanently fixed at their base colouring. Consequently, for every $a \in I \setminus \{r\}$ and every anchor $z \in I$, the upward branch code $\mathrm{code}_{c, z}(a, \mathrm{par}(a))$ is completely invariant under arbitrary modifications of leaf edges attached to vertices of $W_{\mathrm{leaf}}$ in the subtree of $a$. By leaf-peeling (Proposition~\ref{prop:center}), the center $Z(T)$ of $T$ is either a singleton $\{z\}$ or an adjacent pair $\{a, b\}$ with $b \in \mathrm{ch}_I(a)$, and consists exclusively of vertices of $T$-degree at least $2$; since $\deg_T(r) = 1$, we have $r \notin Z(T)$.
+
+\begin{itemize}[leftmargin=1.8em]
+\item In \emph{Case~C1} ($Z(T) = \{z\}$, $z \ne r$), every $\psi \in \mathrm{Aut}(T)$ fixes $z$. Stepping downward along the path $r_1 = u_1, u_2, \ldots, u_t = z$ in $T$, at each $u_j$ we colour the off-spine child subtrees $v \in \mathrm{ch}_I(u_j) \setminus \{u_{j + 1}\}$ (or all $v \in \mathrm{ch}_I(z)$ at $j = t$) to be internally rigid relative to $u_j$, pairwise distinct in $\mathrm{code}_{c, u_j}(u_j, v)$, and all \emph{distinct from} the already-determined upward code $\mathrm{code}_{c, u_j}(u_j, \mathrm{par}(u_j))$. The budget is again $|\mathrm{ch}_I(u_j)| + 1 \le M$ at $u_t = z$ (using $|\mathrm{ch}_I(z)| \le M - 1$) and $(|\mathrm{ch}_I(u_j)| - 1) + 1 = |\mathrm{ch}_I(u_j)| \le M - 1 < M$ at $j < t$. Then $\psi(z) = z$ cannot map $\mathrm{par}(z)$ into $\mathrm{ch}_I(z)$, so $\psi(\mathrm{par}(z)) = \mathrm{par}(z)$ and every child subtree of $z$ is fixed pointwise; descending from $z$ to $r_1$ fixes the entire spine and every off-spine subtree, hence all of $I$.
+\item In \emph{Case~C2} ($Z(T) = \{a, b\}$ with $a \ne r$ and $b \in \mathrm{ch}_I(a)$), every $\psi \in \mathrm{Aut}(T)$ preserves $\{a, b\}$. We first execute the upward spine construction from $r_1$ to $a$ treating $b$ as the excluded spine child (which never touches the subtree of $b$, and leaves $\mathrm{code}_{c, b}(b, a)$ completely fixed), and then choose an internally rigid colouring of the single subtree at $b$ (with anchor $a$) such that $\mathrm{code}_{c, a}(a, b) \ne \mathrm{code}_{c, b}(b, a)$, using $1 + 1 = 2 \le 4 \le M$. If $\psi$ swapped $a$ and $b$, equivariance would give $\mathrm{code}_{c, b}(b, a) = \mathrm{code}_{c, \psi(a)}(\psi(a), \psi(b)) = \mathrm{code}_{c, a}(a, b)$, a contradiction. Hence $\psi(a) = a$ and $\psi(b) = b$, which stabilizes the subtree of $b$ and triggers the Case~C1 spine descent from $a$ to fix all of $I$.
+\end{itemize}
+
+\begin{remark}[Comparison with the distance-layer approach of~\cite{AS17}]\label{rem:layers}
+It is instructive to note why the sphere-around-a-vertex approach of the unpublished preprint~\cite[Theorem~2.3]{AS17} (noted as containing an unfixable error in~\cite[p.~119, Footnote~1]{IKPW20}) encounters genuine combinatorial obstructions that the blue-trunk depth-first search method avoids. In~\cite[Theorem~2.3]{AS17}, fixing a vertex $v$ of degree $\Delta$ and setting $m = \lceil \Delta^{1/\delta} \rceil$, one attempts to distinguish vertices within $N_G(v)$ by the colours of their incident edges outside the star at $v$ while using $1 + m$ colours on the star at $v$, after appealing to small-$\Delta$ bounds and a block decomposition. Besides boundary discrepancies for small $\Delta$ (at $\Delta = \delta = 5$, the bound $1 + \lceil 5^{1/5} \rceil = 3$ is strictly smaller than the general $\Delta \le 5$ bound of $4$) and for pendant friendship blocks when $\delta \ge 3$ (where $1 + \lceil \sqrt{\Delta} \rceil$ exceeds $1 + \lceil \Delta^{1/\delta} \rceil$), the sphere step itself breaks in two independent ways: first, its numerical inequality $(m + 1)(\lceil \Delta^{(\delta - 1)/\delta} \rceil - 1) \ge \Delta$ fails already at $(\delta, \Delta, m) = (2, 9, 3)$, where $(3 + 1)(3 - 1) = 8 < 9$; second, when vertices of $N_G(v)$ are adjacent to one another rather than to distinct already-fixed vertices, an automorphism permuting $N_G(v)$ preserves only the \emph{unordered multiset} of colours on the $\delta - 1$ non-star edges incident to each $u \in N_G(v)$. For instance, in the join $G = K_1 + 5 K_5$ of an apex $v$ with five disjoint copies of $K_5$, one has $\delta = 5$, $\Delta = 25$, and $m = \lceil 25^{1/5} \rceil = 2$ (since $2^5 = 32 \ge 25$), yet for each $u \in N_G(v)$ the number of unordered multisets of size $4$ drawn from $m = 2$ non-top colours is only $\binom{2 + 4 - 1}{4} = 5$, far below $\lceil 25^{4/5} \rceil - 1 = 13$ (since $13^5 = 371293 < 25^4 = 390625 < 537824 = 14^5$). Replacing the breadth-first sphere $N_G(v)$ by the leaves $L$ of a non-cut-rooted depth-first search tree simultaneously eliminates all edges inside $L$ and totally orders every neighborhood $N_G(\ell) \subseteq I$ by tree depth, recovering the full ordered palette count $m^{\deg_G(\ell)} \ge m^\delta$ with no multiset collapse (on $K_1 + 5 K_5$, the depth-first search trunk leaves $|L| = 5$ leaves, one in each $K_5$, each with $5$ depth-ordered neighbors in $I$ and $2^5 = 32$ ordered signatures).
+\end{remark}
+
+\begin{remark}[Scope and open problems]\label{rem:open}
+Three natural questions remain beyond the scope of the present paper. First, Conjecture~1.6 of~\cite{IKPW20} and the conjecture in~\cite[Section~1]{LPS20} are stated for all connected graphs (including infinite graphs) of finite maximum degree $\Delta$ and minimum degree $\delta \ge 2$; because our argument relies on finiteness both for the existence of a Jordan center of $T$ (Proposition~\ref{prop:center}) and for finite cardinality comparisons on $L_2$ (Proposition~\ref{prop:AB}), the infinite case of~\eqref{eq:1} remains open. Second, in view of the complete-bipartite window of Theorem~\ref{thm:sharp}~\cite{FI08,IJK08,LPS20} and the small graphs $C_3$, $C_4$, $C_5$, $K_4$, $K_{3, 3}$, it remains an interesting open problem to classify all finite connected (or biconnected) graphs with $\delta \ge 2$ that achieve equality $D'(G) = 1 + \lceil \Delta^{1/\delta} \rceil$. Third, for finite connected $d$-regular graphs with $d \ge 3$ and order at least $7$, Corollary~\ref{cor:spec}(2) recovers $D'(G) \le 3$, whereas the stronger bound $D'(G) \le 2$ conjectured in~\cite{AS17} and~\cite{LPS20} remains open in general.
+\end{remark}
+
+\section{Transversal Abundance and Asymmetric Tuple Sets}\label{sec:trans}
+
+In this section we establish the three elementary finite-set lemmas that supply all palette counts in the proof of Theorem~\ref{thm:trunk}. The second of these (Lemma~\ref{lem:abund}) avoids any case analysis on isomorphic sibling shapes or binomial sums by producing $M$ pairwise distinct $k$-element transversal sets uniformly for every $1 \le k < M$.
+
+\begin{lemma}[Avoidant injective transversal]\label{lem:avoid}
+Let $M \ge 0$ be an integer, let $K$ be a finite index set, let $(A_i)_{i \in K}$ be a family of subsets of a set $X$ such that each $A_i$ contains a finite subset $B_i$ with $|B_i| = M$, and let $F \subseteq X$ be a finite forbidden set satisfying $|F| + |K| \le M$. Then there exists an injective map $g : K \to X$ such that $g(i) \in A_i \setminus F$ for every $i \in K$.
+\end{lemma}
+
+\begin{proof}
+If $K = \varnothing$, the empty function satisfies the conclusion vacuously. Assume $|K| = n \ge 1$ (so $M \ge 1$) and enumerate $K = \{i_0, i_1, \ldots, i_{n - 1}\}$. We construct $g(i_0), g(i_1), \ldots, g(i_{n - 1})$ sequentially by induction on $t \in \{0, 1, \ldots, n - 1\}$: having chosen pairwise distinct elements $g(i_0), \ldots, g(i_{t - 1}) \notin F$, let $S_t = F \cup \{g(i_0), \ldots, g(i_{t - 1})\}$. Then
+\[
+|S_t| \le |F| + t < |F| + n \le M = |B_{i_t}|,
+\]
+so $B_{i_t} \not\subseteq S_t$ (otherwise $|B_{i_t}| \le |S_t|$). We pick any $g(i_t) \in B_{i_t} \setminus S_t \subseteq A_{i_t} \setminus F$. After $n$ steps, $g(i_t) \in A_{i_t} \setminus F$ for all $t$, and for $0 \le s < t < n$ we have $g(i_t) \notin S_t \ni g(i_s)$, so $g$ is injective.
+\end{proof}
+
+\begin{lemma}[Uniform transversal abundance]\label{lem:abund}
+Let $M$ and $k$ be integers with $1 \le k < M$, let $K$ be a finite set of cardinality $|K| = k$, and let $(A_i)_{i \in K}$ be a family of subsets of a set $X$ such that each $A_i$ contains a finite subset $B_i$ with $|B_i| = M$. Then there exist $M$ functions $g_0, g_1, \ldots, g_{M - 1} : K \to X$ such that:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $g_t(i) \in A_i$ for all $t \in \{0, \ldots, M - 1\}$ and $i \in K$;
+\item each $g_t : K \to X$ is injective (so its image $\mathrm{im}(g_t) = \{g_t(i) : i \in K\}$ has cardinality $k$); and
+\item the $M$ image sets $\mathrm{im}(g_0), \mathrm{im}(g_1), \ldots, \mathrm{im}(g_{M - 1})$ are pairwise distinct.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Enumerate $K = \{i_0, i_1, \ldots, i_{k - 1}\}$; note that $M \ge k + 1 \ge 2$. First apply the greedy step of Lemma~\ref{lem:avoid} with $F = \varnothing$ to the first $k - 1$ sets $B_{i_0}, \ldots, B_{i_{k - 2}}$ (using $k - 1 < M$) to choose pairwise distinct elements $x_0, x_1, \ldots, x_{k - 2} \in X$ with $x_s \in B_{i_s} \subseteq A_{i_s}$ for every $0 \le s < k - 1$, and set
+\[
+P = \{x_0, x_1, \ldots, x_{k - 2}\}, \qquad |P| = k - 1.
+\]
+
+We construct the $M$ functions in two complementary blocks of sizes $M - (k - 1)$ and $k - 1$.
+
+\emph{Head block ($0 \le t < M - (k - 1)$).} Since $|B_{i_{k - 1}}| = M$ and $|P| = k - 1$, we have
+\[
+|B_{i_{k - 1}} \setminus P| \ge |B_{i_{k - 1}}| - |P| = M - (k - 1).
+\]
+
+Choose $M - (k - 1)$ pairwise distinct elements $y_0, y_1, \ldots, y_{M - k} \in B_{i_{k - 1}} \setminus P$, and for each $0 \le t < M - (k - 1)$ define $g_t(i_s) = x_s$ for $0 \le s < k - 1$ and $g_t(i_{k - 1}) = y_t$. Because $x_0, \ldots, x_{k - 2}$ are pairwise distinct and $y_t \notin P$, the map $g_t$ is injective, satisfies $g_t(i_s) \in A_{i_s}$ for all $s$, and has image $\mathrm{im}(g_t) = P \cup \{y_t\}$.
+
+\emph{Tail block ($t = M - (k - 1) + j$ for $0 \le j < k - 1$).} Fix $j \in \{0, \ldots, k - 2\}$ and define the forbidden set $F_j = \{x_0, \ldots, x_{j - 1}, x_j\}$, so that $|F_j| \le j + 1$. On the remaining $k - j$ indices $\{i_j, i_{j + 1}, \ldots, i_{k - 1}\}$, we have
+\[
+|F_j| + (k - j) \le (j + 1) + (k - j) = k + 1 \le M.
+\]
+
+By Lemma~\ref{lem:avoid}, there exist pairwise distinct elements $z_{j, j}, z_{j, j + 1}, \ldots, z_{j, k - 1} \in X \setminus F_j$ with $z_{j, s} \in B_{i_s} \subseteq A_{i_s}$ for all $j \le s \le k - 1$. Define $g_t(i_s) = x_s$ for $0 \le s < j$ and $g_t(i_s) = z_{j, s}$ for $j \le s \le k - 1$. Then $g_t(i_s) \in A_{i_s}$ for all $s$; the map $g_t$ is injective because $x_0, \ldots, x_{j - 1}$ are pairwise distinct, $z_{j, j}, \ldots, z_{j, k - 1}$ are pairwise distinct, and none of the $z_{j, s}$ belongs to $F_j \supseteq \{x_0, \ldots, x_{j - 1}\}$; moreover
+\begin{equation}\label{eq:4}
+\{x_0, \ldots, x_{j - 1}\} \subseteq \mathrm{im}(g_t) \qquad \text{and} \qquad x_j \notin \mathrm{im}(g_t),
+\end{equation}
+since $x_s \ne x_j$ for $s < j$ and $z_{j, s} \notin F_j \ni x_j$ for $s \ge j$.
+
+It remains to verify that $\mathrm{im}(g_{t_1}) = \mathrm{im}(g_{t_2})$ implies $t_1 = t_2$:
+
+\begin{itemize}[leftmargin=1.8em]
+\item If $t_1, t_2 < M - (k - 1)$, then $P \cup \{y_{t_1}\} = P \cup \{y_{t_2}\}$ with $y_{t_1}, y_{t_2} \notin P$, forcing $y_{t_1} = y_{t_2}$ and hence $t_1 = t_2$.
+\item If one index lies in the head block (say $t_1 < M - (k - 1)$) and the other lies in the tail block ($t_2 = M - (k - 1) + j$ with $0 \le j < k - 1$), then $x_j \in P \subseteq \mathrm{im}(g_{t_1})$ whereas $x_j \notin \mathrm{im}(g_{t_2})$ by~\eqref{eq:4}, impossible.
+\item If both lie in the tail block, say $t_1 = M - (k - 1) + j_1$ and $t_2 = M - (k - 1) + j_2$ with $j_1 < j_2$, then $x_{j_1} \notin \mathrm{im}(g_{t_1})$ while $x_{j_1} \in \{x_0, \ldots, x_{j_2 - 1}\} \subseteq \mathrm{im}(g_{t_2})$ by~\eqref{eq:4}, again impossible. Thus $j_1 = j_2$ and $t_1 = t_2$.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Asymmetric tuple subset]\label{lem:asym}
+Let $m \ge 2$ be an integer, let $U$ be a finite set containing two distinct elements $a \ne b$, and let $s$ be an integer satisfying $1 \le s < m^{|U|}$. Then there exists a subset $F \subseteq \{0, 1, \ldots, m - 1\}^U$ of cardinality $|F| = s$ such that
+\begin{equation}\label{eq:5}
+\bigl|\{f \in F : f(a) = 1\}\bigr| < \bigl|\{f \in F : f(b) = 1\}\bigr|.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Note that $0, 1 \in \{0, \ldots, m - 1\}$ are distinct since $m \ge 2$. Partition the full product $\Omega = \{0, 1, \ldots, m - 1\}^U$ (of size $|\Omega| = m^{|U|}$) into three pairwise disjoint subsets:
+\begin{gather*}
+\Omega_- = \{f \in \Omega : f(a) \ne 1,\, f(b) = 1\}, \qquad \Omega_+ = \{f \in \Omega : f(a) = 1,\, f(b) \ne 1\},\\
+\Omega_0 = \{f \in \Omega : f(a) = 1 \iff f(b) = 1\}.
+\end{gather*}
+
+The subset $\Omega_-$ is nonempty because the function taking value $1$ at $b$ and $0$ on $U \setminus \{b\}$ belongs to $\Omega_-$ (using $a \ne b$). Moreover, swapping the coordinates at $a$ and $b$ defines an involution on $\Omega$ that bijects $\Omega_-$ onto $\Omega_+$, so $|\Omega_-| = |\Omega_+| \ge 1$ and $|\Omega_-| + |\Omega_0| + |\Omega_+| = m^{|U|}$. For any subset $S \subseteq \Omega$ write $\nu_u(S) = |\{f \in S : f(u) = 1\}|$; observe that $\nu_a(S) = 0$ and $\nu_b(S) = |S|$ for $S \subseteq \Omega_-$, that $\nu_a(S) = \nu_b(S)$ for $S \subseteq \Omega_0$ (as the two filtered sets coincide), and that $\nu_a(S) = |S|$ and $\nu_b(S) = 0$ for $S \subseteq \Omega_+$.
+
+\begin{itemize}[leftmargin=1.8em]
+\item If $s \le |\Omega_-|$, choose any $F \subseteq \Omega_-$ with $|F| = s$; then $\nu_a(F) = 0 < s = \nu_b(F)$.
+\item If $|\Omega_-| < s \le |\Omega_-| + |\Omega_0|$, choose any $Z \subseteq \Omega_0$ with $|Z| = s - |\Omega_-|$ and set $F = \Omega_- \sqcup Z$; then $|F| = s$ and $\nu_a(F) = \nu_a(Z) = \nu_b(Z) < |\Omega_-| + \nu_b(Z) = \nu_b(F)$ since $|\Omega_-| \ge 1$.
+\item If $|\Omega_-| + |\Omega_0| < s < m^{|U|}$, then $1 \le s - (|\Omega_-| + |\Omega_0|) < |\Omega_+|$ because $|\Omega_-| + |\Omega_0| + |\Omega_+| = m^{|U|}$. Choose any $P \subseteq \Omega_+$ of size $|P| = s - (|\Omega_-| + |\Omega_0|)$ and set $F = \Omega_- \sqcup \Omega_0 \sqcup P$. Then $|F| = s$, $|P| < |\Omega_+| = |\Omega_-|$, and
+\[
+\nu_a(F) = \nu_a(\Omega_0) + |P| < \nu_b(\Omega_0) + |\Omega_-| = \nu_b(F),
+\]
+establishing~\eqref{eq:5} in all cases.
+\end{itemize}
+\end{proof}
+
+\section{Centers of Finite Trees via Leaf Peeling}\label{sec:trees}
+
+For a finite connected graph $H = (W, E_H)$ and a vertex $u \in W$, define the \emph{eccentricity} and \emph{center} of $H$ by
+\[
+\mathrm{ecc}_H(u) = \max_{v \in W} \mathrm{dist}_H(u, v), \qquad Z(H) = \bigl\{u \in W : \mathrm{ecc}_H(u) \le \mathrm{ecc}_H(v) \text{ for all } v \in W\bigr\}.
+\]
+
+Recall that $H$ is a \emph{tree} if it is connected and acyclic, equivalently if for every pair $u, v \in W$ there is a unique simple path in $H$ from $u$ to $v$. We collect the standard properties of $Z(H)$ for finite trees in self-contained form.
+
+\begin{lemma}[Basic metric and leaf properties of finite trees]\label{lem:tree-basic}
+Let $H = (W, E_H)$ be a finite tree.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Every isomorphism $\psi : H_1 \to H_2$ of graphs satisfies $\mathrm{dist}_{H_2}(\psi(u), \psi(v)) = \mathrm{dist}_{H_1}(u, v)$; in particular, every $\psi \in \mathrm{Aut}(H)$ preserves $\mathrm{ecc}_H$ and maps $Z(H)$ into $Z(H)$.
+\item For any $u, v \in W$, the unique path $p$ from $u$ to $v$ in $H$ has length $\mathrm{dist}_H(u, v)$.
+\item If $|W| \ge 2$ and $u, v \in W$ satisfy $\mathrm{dist}_H(u, v) = \mathrm{ecc}_H(u)$, then $\deg_H(v) = 1$. In particular, every finite tree with $|W| \ge 2$ has at least one vertex of degree $1$.
+\item If $|W| \ge 3$, $v \in W$ satisfies $\deg_H(v) = 1$, and $\{v, w\} \in E_H$, then $\deg_H(w) > 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Pushing walks forward along $\psi$ yields $\mathrm{dist}_{H_2}(\psi(u), \psi(v)) \le \mathrm{dist}_{H_1}(u, v)$, and applying the same inequality to $\psi^{-1}$ gives equality. Consequently $\mathrm{ecc}_H(\psi(u)) = \mathrm{ecc}_H(u)$ for every $\psi \in \mathrm{Aut}(H)$ and $u \in W$, so $u \in Z(H)$ implies $\psi(u) \in Z(H)$.
+
+(2) Clearly $\mathrm{dist}_H(u, v) \le \mathrm{len}(p)$. Conversely, let $q$ be a walk of length $\mathrm{dist}_H(u, v)$ from $u$ to $v$. Bypassing repeated vertices produces a simple path $q'$ from $u$ to $v$ with $\mathrm{len}(q') \le \mathrm{len}(q)$; by uniqueness of paths in $H$, we have $p = q'$ and $\mathrm{len}(p) \le \mathrm{dist}_H(u, v)$.
+
+(3) Since $|W| \ge 2$ and $H$ is connected, every vertex has degree at least $1$, and $\mathrm{ecc}_H(u) \ge 1$, so $u \ne v$. Suppose for contradiction that $\deg_H(v) \ge 2$. Let $p$ be the unique path from $u$ to $v$, and let $v'$ be the penultimate vertex of $p$. Since $|N_H(v)| = \deg_H(v) \ge 2$, there exists $y \in N_H(v) \setminus \{v'\}$. If $y$ lay on $p$, appending $\{v, y\}$ to the subpath of $p$ from $y$ to $v$ would create a cycle in $H$ (since $y \ne v$ and $y \ne v'$). Hence $y$ does not lie on $p$, so appending $\{v, y\}$ to $p$ gives a simple path from $u$ to $y$ of length $\mathrm{len}(p) + 1$. By (2), $\mathrm{dist}_H(u, y) = \mathrm{dist}_H(u, v) + 1 = \mathrm{ecc}_H(u) + 1$, contradicting the definition of $\mathrm{ecc}_H(u)$. Choosing any $u \in W$ and a vertex $v$ attaining $\max_{x \in W} \mathrm{dist}_H(u, x)$ shows that $H$ contains a vertex of degree $1$.
+
+(4) Suppose $\deg_H(v) = 1$, $\{v, w\} \in E_H$, and $\deg_H(w) \le 1$. Then $w$ is the unique neighbor of $v$ and $v$ is the unique neighbor of $w$. Since $|W| \ge 3$, there exists $x \in W \setminus \{v, w\}$. Consider a shortest path from $v$ to $x$: its first step must be $w$, and its second step must be a neighbor of $w$ distinct from $v$, contradicting $\deg_H(w) = 1$. Hence $\deg_H(w) > 1$.
+\end{proof}
+
+\begin{proposition}[Center dichotomy and leaf exclusion for finite trees]\label{prop:center}
+Let $H = (W, E_H)$ be a finite tree.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item Either $Z(H) = \{z\}$ for some $z \in W$, or $Z(H) = \{z_1, z_2\}$ for some adjacent pair $\{z_1, z_2\} \in E_H$.
+\item If $|W| \ge 3$, then $\deg_H(u) > 1$ for every $u \in Z(H)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We proceed by strong induction on $n = |W| \ge 1$ (every tree is connected and hence nonempty). If $n = 1$, then $W = \{z\}$ and $Z(H) = \{z\}$, while (2) holds vacuously. If $n = 2$, then $W = \{z_1, z_2\}$ with $\{z_1, z_2\} \in E_H$, $\mathrm{ecc}_H(z_1) = \mathrm{ecc}_H(z_2) = 1$, and $Z(H) = \{z_1, z_2\}$, while (2) again holds vacuously.
+
+Assume now that $n \ge 3$, and set $S = \{u \in W : \deg_H(u) > 1\}$ and $H' = H[S]$. By Lemma~\ref{lem:tree-basic}(3)--(4), $H$ has a leaf $v_0$ ($\deg_H(v_0) = 1$) whose unique neighbor $w_0$ lies in $S$; thus $S$ is nonempty and $1 \le |S| < n$ (since $v_0 \notin S$). For any $a, b \in S$, every internal vertex $x$ of the unique path $p$ from $a$ to $b$ in $H$ is adjacent to its distinct predecessor and successor on $p$, so $\deg_H(x) \ge 2$ and $x \in S$. Consequently $p$ lies wholly in $H'$, which implies both that $H'$ is a tree (connected, and acyclic as an induced subgraph of $H$) and that $\mathrm{dist}_{H'}(a, b) = \mathrm{dist}_H(a, b)$ for all $a, b \in S$ by Lemma~\ref{lem:tree-basic}(2).
+
+We next show that $\mathrm{ecc}_H(a) = \mathrm{ecc}_{H'}(a) + 1$ for every $a \in S$. First pick $v \in W$ with $\mathrm{dist}_H(a, v) = \mathrm{ecc}_H(a)$. By Lemma~\ref{lem:tree-basic}(3), $\deg_H(v) = 1$, so $v \ne a$ (as $a \in S$). Let $p$ be the unique path from $a$ to $v$ in $H$, and let $w$ be the penultimate vertex of $p$. Then $\{v, w\} \in E_H$, so $w \in S$ by Lemma~\ref{lem:tree-basic}(4), and the prefix of $p$ from $a$ to $w$ gives
+\[
+\mathrm{ecc}_H(a) = \mathrm{len}(p) = \mathrm{dist}_H(a, w) + 1 = \mathrm{dist}_{H'}(a, w) + 1 \le \mathrm{ecc}_{H'}(a) + 1.
+\]
+
+Conversely, pick $b \in S$ with $\mathrm{dist}_{H'}(a, b) = \mathrm{ecc}_{H'}(a)$, and let $p$ be the unique path from $a$ to $b$ in $H$. Since $\deg_H(b) > 1$, there exists $y \in N_H(b)$ distinct from the penultimate vertex of $p$ (or any $y \in N_H(b)$ if $b = a$). Because $H$ is acyclic, $y$ does not lie on $p$, so appending $\{b, y\}$ yields a simple path of length $\mathrm{len}(p) + 1$ and hence
+\[
+\mathrm{ecc}_H(a) \ge \mathrm{dist}_H(a, y) = \mathrm{dist}_H(a, b) + 1 = \mathrm{dist}_{H'}(a, b) + 1 = \mathrm{ecc}_{H'}(a) + 1.
+\]
+
+Now let $v \in W \setminus S$; since $H$ is connected and $n \ge 3$, we have $\deg_H(v) = 1$. Let $w$ be the unique neighbor of $v$, so $w \in S$ by Lemma~\ref{lem:tree-basic}(4). We claim that $\mathrm{ecc}_H(w) < \mathrm{ecc}_H(v)$. Choose $x \in W$ with $\mathrm{dist}_H(w, x) = \mathrm{ecc}_H(w)$. If $x = v$, then $\mathrm{ecc}_H(w) = 1$; choosing any $y \in N_H(w) \setminus \{v\}$ (which exists since $\deg_H(w) > 1$), the walk $(v, w, y)$ is a simple path of length $2$, so $\mathrm{ecc}_H(v) \ge \mathrm{dist}_H(v, y) = 2 > 1 = \mathrm{ecc}_H(w)$. If $x \ne v$, let $p$ be the unique path from $w$ to $x$ in $H$. The vertex $v$ cannot appear on $p$: it is not $w$, and if it appeared after $w$, the unique path from $w$ to $v$ would force $v$ to be the second vertex of $p$; since $x \ne v$, the third vertex of $p$ would be a neighbor of $v$ and thus equal to $w$ (as $\deg_H(v) = 1$), violating simplicity of $p$. Prepending $\{v, w\}$ to $p$ therefore yields a simple path from $v$ to $x$ of length $\mathrm{len}(p) + 1$, giving $\mathrm{ecc}_H(v) \ge \mathrm{dist}_H(v, x) = \mathrm{ecc}_H(w) + 1 > \mathrm{ecc}_H(w)$.
+
+Combining the two paragraphs yields $Z(H) = Z(H') \subseteq S$: no vertex $v \notin S$ lies in $Z(H)$ (since its neighbor $w \in S$ has strictly smaller eccentricity), and on $S$ the identity $\mathrm{ecc}_H(a) = \mathrm{ecc}_{H'}(a) + 1$ preserves all eccentricity inequalities (and for $a \in Z(H')$ and $v \notin S$, choosing $w \in S$ with $\mathrm{ecc}_H(w) < \mathrm{ecc}_H(v)$ gives $\mathrm{ecc}_H(a) \le \mathrm{ecc}_H(w) < \mathrm{ecc}_H(v)$). Inclusion $Z(H) \subseteq S$ immediately proves (2), and applying the induction hypothesis to $H'$ (using $|S| < n$ and that adjacency in $H'$ is adjacency in $H$) proves (1).
+\end{proof}
+
+\section{Non-Cut Roots, Depth-First Search Trees, and the Blue Trunk}\label{sec:trunk}
+
+\subsection{Existence of a Depth-First Search Spanning Tree with Degree-One Root}\label{subsec:dfs}
+
+\begin{lemma}[Existence of a non-cut root]\label{lem:noncut}
+Every finite connected graph $G = (V, E)$ with $|V| \ge 3$ contains a vertex $r \in V$ such that $G - r = G[V \setminus \{r\}]$ is connected.
+\end{lemma}
+
+\begin{proof}
+Fix any vertex $v_0 \in V$, and choose $r \in V$ maximizing $\mathrm{dist}_G(v_0, r)$. Since $|V| \ge 3$, there exists $x \in V \setminus \{v_0\}$ with $\mathrm{dist}_G(v_0, x) \ge 1$, so $\mathrm{dist}_G(v_0, r) \ge 1$ and $r \ne v_0$. For every $u \in V \setminus \{r\}$, let $p$ be a shortest walk from $v_0$ to $u$ in $G$, of length $\mathrm{dist}_G(v_0, u)$. If $r$ lay on $p$, splitting $p$ at $r$ into $p_1$ (from $v_0$ to $r$) and $p_2$ (from $r$ to $u$, of length at least $1$ since $u \ne r$) would give
+\[
+\mathrm{dist}_G(v_0, r) \le \mathrm{len}(p_1) < \mathrm{len}(p_1) + \mathrm{len}(p_2) = \mathrm{dist}_G(v_0, u) \le \mathrm{dist}_G(v_0, r),
+\]
+a contradiction. Thus $p$ avoids $r$ and defines a walk from $v_0$ to $u$ in $G - r$. Concatenating such walks shows that $G - r$ is connected.
+\end{proof}
+
+Given maps $\mathrm{par} : V \to V$ and $\mathrm{dep} : V \to \mathbb{N}$, we write $u \preceq v$ (and say $u$ is an \emph{ancestor} of $v$, or $v$ is a \emph{descendant} of $u$) if $\mathrm{dep}(u) \le \mathrm{dep}(v)$ and $\mathrm{par}^{\mathrm{dep}(v) - \mathrm{dep}(u)}(v) = u$; we write $u \prec v$ if $u \preceq v$ and $u \ne v$. Straightforward arithmetic on iteration counts verifies that $\preceq$ is a partial order (reflexive, transitive since $(\mathrm{dep}(b) - \mathrm{dep}(a)) + (\mathrm{dep}(c) - \mathrm{dep}(b)) = \mathrm{dep}(c) - \mathrm{dep}(a)$, and antisymmetric), that $a \preceq w$ and $b \preceq w$ imply $a \preceq b$ or $b \preceq a$ (with $a = b$ whenever $\mathrm{dep}(a) = \mathrm{dep}(b)$), and that whenever $\mathrm{dep}(\mathrm{par}(u)) + 1 = \mathrm{dep}(u)$, one has $\mathrm{par}(u) \preceq u$ and moreover $a \prec u$ implies $a \preceq \mathrm{par}(u)$.
+
+\begin{proposition}[Depth-first search tree from a non-cut root]\label{prop:dfs}
+Let $G = (V, E)$ be a finite connected graph with $|V| \ge 3$. Then there exist vertices $r, r_1 \in V$ and functions $\mathrm{par} : V \to V$ and $\mathrm{dep} : V \to \mathbb{N}$ satisfying:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $\mathrm{par}(r) = r$ and $\mathrm{dep}(r) = 0$;
+\item for every $u \in V \setminus \{r\}$, $\{\mathrm{par}(u), u\} \in E$ and $\mathrm{dep}(u) = \mathrm{dep}(\mathrm{par}(u)) + 1$;
+\item for every $u \in V$, $r \preceq u$;
+\item for every edge $\{u, v\} \in E$, either $u \preceq v$ or $v \preceq u$ (no cross edges); and
+\item $r_1 \ne r$, $\mathrm{par}(r_1) = r$, and every $v \in V \setminus \{r\}$ with $\mathrm{par}(v) = r$ satisfies $v = r_1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:noncut}, choose $r \in V$ such that $G - r$ is connected. Call a tuple $\sigma = (S, \mathrm{par}, \mathrm{dep}, x)$ with $S \subseteq V$, $\mathrm{par} : V \to V$, $\mathrm{dep} : V \to \mathbb{N}$, and $x \in S$ a \emph{partial depth-first search state} if $r \in S$, $\mathrm{par}(r) = r$, $\mathrm{dep}(r) = 0$, every $u \in S \setminus \{r\}$ satisfies $\mathrm{par}(u) \in S$, $\{\mathrm{par}(u), u\} \in E$, and $\mathrm{dep}(u) = \mathrm{dep}(\mathrm{par}(u)) + 1$, every $u \in S$ with $u \not\preceq x$ satisfies $N_G(u) \subseteq S$ (\emph{closedness} of finished vertices), and every edge $\{u, v\} \in E$ with $u, v \in S$ satisfies $u \preceq v$ or $v \preceq u$. Notice that for any $u \in S$, iterating $\mathrm{par}$ stays in $S$ and decreases $\mathrm{dep}$ by $1$ until reaching $r$, so $r \preceq u$ and $\mathrm{dep}(u) \ge 1$ for $u \in S \setminus \{r\}$.
+
+Starting from any state $\sigma = (S, \mathrm{par}, \mathrm{dep}, x)$, consider the nonnegative potential $\Phi(\sigma) = 2(|V| - |S|) + \mathrm{dep}(x)$:
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Advance step.} If there exists $w \in N_G(x) \setminus S$, define $\mathrm{par}'$ and $\mathrm{dep}'$ by updating $\mathrm{par}'(w) = x$ and $\mathrm{dep}'(w) = \mathrm{dep}(x) + 1$ while keeping all other values unchanged, and set $S' = S \cup \{w\}$ and $x' = w$. Because $w \notin S$, iterating $\mathrm{par}'$ on any $u \in S$ never visits $w$, so the ancestor relation inside $S$ is unchanged, while for $u \in S$ one has $u \preceq' w$ if and only if $u \preceq x$. Closedness is preserved (if $u \in S$ and $u \not\preceq' w$, then $u \not\preceq x$, so $N_G(u) \subseteq S \subseteq S'$), and for any edge $\{u, w\} \in E$ with $u \in S$ we must have $u \preceq x$ (otherwise closedness gives $w \in N_G(u) \subseteq S$), hence $u \preceq' w$. Since $|S'| = |S| + 1$ and $\mathrm{dep}'(x') = \mathrm{dep}(x) + 1$, the potential drops strictly: $\Phi(\sigma') = \Phi(\sigma) - 1$.
+\item \emph{Backtrack step.} If $N_G(x) \subseteq S$ and $x \ne r$, set $\sigma' = (S, \mathrm{par}, \mathrm{dep}, \mathrm{par}(x))$. If $u \in S$ satisfies $u \not\preceq \mathrm{par}(x)$ and $u \ne x$, then $u \not\preceq x$ as well (since $u \prec x$ implies $u \preceq \mathrm{par}(x)$), so $N_G(u) \subseteq S$; and for $u = x$ we already have $N_G(x) \subseteq S$. All other invariants are unchanged, and $\Phi(\sigma') = \Phi(\sigma) - 1$ since $\mathrm{dep}(\mathrm{par}(x)) = \mathrm{dep}(x) - 1$.
+\item \emph{Termination.} If $N_G(x) \subseteq S$ and $x = r$, then every $u \in S \setminus \{r\}$ satisfies $\mathrm{dep}(u) \ge 1 > 0 = \mathrm{dep}(r)$, hence $u \not\preceq r$, so $N_G(u) \subseteq S$ by closedness; together with $N_G(r) \subseteq S$, the set $S$ contains $r$ and is closed under $G$-adjacency, forcing $S = V$ by connectivity of $G$.
+\end{itemize}
+
+Choose any neighbor $r_1 \in N_G(r)$ (which exists since $G$ is connected and $|V| \ge 3$, with $r_1 \ne r$ as $G$ is loopless), and initialize at the state $\sigma_1 = (S_1, \mathrm{par}_1, \mathrm{dep}_1, r_1)$ with $S_1 = \{r, r_1\}$, $\mathrm{par}_1(u) = r$ for all $u \in V$, $\mathrm{dep}_1(r_1) = 1$, and $\mathrm{dep}_1(u) = 0$ for all $u \ne r_1$. Every state invariant holds for $\sigma_1$ (in particular, both $r$ and $r_1$ are ancestors of $r_1$, so closedness is vacuous). Strong induction on $\Phi$ yields a terminal state with $S = V$ satisfying (1)--(4), in which $r_1 \ne r$ and $\mathrm{par}(r_1) = r$ are preserved from $\sigma_1$. To verify the uniqueness clause of (5), let $v \in V \setminus \{r\}$ satisfy $\mathrm{par}(v) = r$ in this terminal state. Since $G - r$ is connected and both $r_1$ and $v$ lie in $V \setminus \{r\}$, there is a walk $q$ from $r_1$ to $v$ in $G - r$. We show by induction along $q$ that every vertex $y$ of $q$ satisfies $r_1 \preceq y$: this holds for $y = r_1$, and for each step $\{a, b\} \in E$ along $q$ with $a, b \ne r$ and $r_1 \preceq a$, property (4) yields either $a \preceq b$ (giving $r_1 \preceq b$ by transitivity) or $b \preceq a$. In the latter case, comparability of $r_1 \preceq a$ and $b \preceq a$ yields either $r_1 \preceq b$ or $b \prec r_1$; since $\mathrm{dep}(r_1) = 1$, $b \prec r_1$ gives $\mathrm{dep}(b) = 0$, contradicting $b \ne r$ (as $\mathrm{dep}(b) \ge 1$ by (2)). Hence $r_1 \preceq v$. Because $\mathrm{dep}(v) = \mathrm{dep}(\mathrm{par}(v)) + 1 = 1 = \mathrm{dep}(r_1)$, it follows that $v = r_1$, proving (5).
+\end{proof}
+
+\subsection{The Trunk-Leaf Partition and Colouring Family}\label{subsec:part}
+
+Throughout Sections~\ref{subsec:part}--\ref{sec:proof}, fix integers $\delta \ge 2$ and $m \ge 2$, write $M = m^\delta \ge 4$, and fix a finite connected simple graph $G = (V, E)$ with $\delta(G) \ge \delta$ and $\Delta(G) \le M$. Since any vertex $v \in V$ has $|N_G(v)| \ge \delta \ge 2$ and $v \notin N_G(v)$, we have $|V| \ge 3$. Fix $r, r_1, \mathrm{par}, \mathrm{dep}$ as given by Proposition~\ref{prop:dfs}, and for each $u \in V$ define its child set in the depth-first search tree by
+\[
+\mathrm{ch}(u) = \{v \in V \setminus \{r\} : \mathrm{par}(v) = u\}.
+\]
+
+Partition $V$ into the \emph{trunk} $I$ and the \emph{leaf set} $L = V \setminus I$ by
+\begin{equation}\label{eq:6}
+I = \{r\} \cup \{u \in V : \mathrm{ch}(u) \ne \varnothing\}, \qquad L = V \setminus I = \{v \in V \setminus \{r\} : \mathrm{ch}(v) = \varnothing\}.
+\end{equation}
+
+For each $u \in V$, set $\mathrm{ch}_I(u) = \mathrm{ch}(u) \cap I$ and $\mathrm{ch}_L(u) = \mathrm{ch}(u) \cap L$, and define the \emph{leaf-attachment set}
+\begin{equation}\label{eq:7}
+W_{\mathrm{leaf}} = \{w \in I \setminus \{r\} : \mathrm{ch}_I(w) = \varnothing\}.
+\end{equation}
+
+Define a simple graph $T = (I, E_T)$ on $I$ by declaring $\{a, b\} \in E_T$ if either $a \ne r$ and $\mathrm{par}(a) = b$, or $b \ne r$ and $\mathrm{par}(b) = a$. Note that $\mathrm{par}(u) \in I$ for every $u \in V \setminus \{r\}$ (since $u \in \mathrm{ch}(\mathrm{par}(u))$), so we may view $\mathrm{par}$ as a map $I \to I$ fixing $r$. Finally, call any family $f = (f_u)_{u \in V}$ of maps $f_u : V \times V \to \{0, 1, \ldots, m - 1\}$ a \emph{leaf-palette assignment}, and associate to $f$ the $(m + 1)$-edge-colouring $c_f : E \to \{0, 1, \ldots, m\}$ given by
+\begin{equation}\label{eq:8}
+c_f(\{a, b\}) = \begin{cases} m & \text{if } a, b \in I \text{ and } \{a, b\} \in E_T, \\ 0 & \text{if } a, b \in I \text{ and } \{a, b\} \notin E_T, \\ f_{\mathrm{par}(\ell)}(\ell, y) & \text{if } \{a, b\} = \{\ell, y\} \text{ with } \ell \in L \text{ and } y \in I. \end{cases}
+\end{equation}
+(By part (2) of the next proposition, no edge of $G$ has both endpoints in $L$, so the three clauses of~\eqref{eq:8} exhaust $E$ and depend symmetrically on $\{a, b\}$.) We say that $f$ is \emph{leaf-injective} at $u \in V$ if for all $\ell_1, \ell_2 \in \mathrm{ch}_L(u)$ with $N_G(\ell_1) = N_G(\ell_2)$ and $f_u(\ell_1, y) = f_u(\ell_2, y)$ for all $y \in N_G(\ell_1)$, one has $\ell_1 = \ell_2$.
+
+\begin{proposition}[Structure of the blue trunk]\label{prop:trunk}
+With the notation above, the following hold:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item If $u \prec v$ in $V$, then $u \in I$; in particular, $I$ is upward-closed under $\preceq$ (if $v \in I$ and $u \preceq v$, then $u \in I$).
+\item $L$ is nonempty and independent in $G$. Every $\ell \in L$ satisfies $N_G(\ell) \subseteq I$, every $y \in N_G(\ell)$ satisfies $y \prec \ell$, distinct $y_1, y_2 \in N_G(\ell)$ have $\mathrm{dep}(y_1) \ne \mathrm{dep}(y_2)$, and $|I| \ge \delta \ge 2$.
+\item $\mathrm{ch}(r) = \mathrm{ch}_I(r) = \{r_1\}$, $\mathrm{ch}_L(r) = \varnothing$, and $r_1 \in I$.
+\item For every $u \in V \setminus \{r\}$, $|\mathrm{ch}(u)| < M$, and hence $|\mathrm{ch}_I(u)| < M$ and $|\mathrm{ch}_L(u)| < M$.
+\item For every $w \in W_{\mathrm{leaf}}$, one has $1 \le |\mathrm{ch}_L(w)| < M$ and $\mathrm{ch}_L(w) = N_G(w) \cap L$.
+\item $T$ is a finite tree on $I$ with $E_T \subseteq E$, $\deg_T(r) = 1$, and for every $u \in I$, $\deg_T(u) = 1$ if and only if $u = r$ or $u \in W_{\mathrm{leaf}}$. Moreover, whenever $a \preceq b$ in $I$, the unique path in $T$ from $a$ to $b$ has length $\mathrm{dep}(b) - \mathrm{dep}(a)$ and vertex set $\{x \in I : a \preceq x \preceq b\}$. For any $u \in I \setminus \{r\}$, the vertices of $I$ reachable from $u$ in $T$ by simple paths avoiding $\mathrm{par}(u)$ satisfy $u \preceq x$, and the vertices reachable from $\mathrm{par}(u)$ by simple paths avoiding $u$ satisfy $u \not\preceq x$.
+\item For every leaf-palette assignment $f$, the colouring $c_f$ has blue trunk $I$. Every $\varphi \in \mathrm{Aut}(G)$ preserving $c_f$ satisfies $\varphi(I) = I$, $\varphi(L) = L$, and restricts to an automorphism $\psi = \varphi|_I \in \mathrm{Aut}(T)$. If moreover $f$ is leaf-injective at every $u \in I$ and every $c_f$-preserving $\varphi \in \mathrm{Aut}(G)$ fixes $I$ pointwise, then $c_f$ is distinguishing.
+\item There exists a base assignment $f^{\mathrm{base}}$ that is leaf-injective at every $u \in I$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Suppose $u \prec v$. Then $\mathrm{dep}(u) < \mathrm{dep}(v)$ (as equality would force $u = v$), so $k = \mathrm{dep}(v) - \mathrm{dep}(u) - 1 \ge 0$ and the vertex $c = \mathrm{par}^k(v)$ satisfies $\mathrm{dep}(c) = \mathrm{dep}(u) + 1 \ge 1$ (hence $c \ne r$) and $\mathrm{par}(c) = \mathrm{par}^{k + 1}(v) = u$. Thus $c \in \mathrm{ch}(u)$ and $u \in I$. If $v \in I$ and $u \preceq v$, then either $u = v \in I$ or $u \prec v$ and hence $u \in I$.
+
+(2) Choose $v \in V$ maximizing $\mathrm{dep}(v)$. Since $\mathrm{dep}(r_1) = 1 > 0 = \mathrm{dep}(r)$, we have $v \ne r$; and $\mathrm{ch}(v) = \varnothing$ because any $w \in \mathrm{ch}(v)$ would have $\mathrm{dep}(w) = \mathrm{dep}(v) + 1$. Thus $v \in L$ and $L \ne \varnothing$. If $u, v \in L$ were adjacent in $G$, Proposition~\ref{prop:dfs}(4) would give $u \prec v$ or $v \prec u$ (as $G$ is loopless), contradicting (1). Likewise, for $\ell \in L$ and $y \in N_G(\ell)$, we cannot have $\ell \prec y$, so $y \prec \ell$ and $y \in I$ by (1). If $y_1, y_2 \in N_G(\ell)$ satisfy $\mathrm{dep}(y_1) = \mathrm{dep}(y_2)$, then $y_1 = \mathrm{par}^{\mathrm{dep}(\ell) - \mathrm{dep}(y_1)}(\ell) = y_2$. Picking any $\ell \in L$ yields $|I| \ge |N_G(\ell)| = \deg_G(\ell) \ge \delta \ge 2$.
+
+(3) Proposition~\ref{prop:dfs}(5) gives $\mathrm{ch}(r) = \{r_1\}$. If $r_1 \notin I$, then $r_1 \in L$, so every $y \in N_G(r_1)$ satisfies $y \prec r_1$, hence $\mathrm{dep}(y) < \mathrm{dep}(r_1) = 1$, forcing $\mathrm{dep}(y) = 0$ and $y = r$; this gives $\deg_G(r_1) \le 1 < 2 \le \delta$, a contradiction. Therefore $r_1 \in I$, $\mathrm{ch}_I(r) = \{r_1\}$, and $\mathrm{ch}_L(r) = \varnothing$.
+
+(4) For $u \in V \setminus \{r\}$, the set $\{\mathrm{par}(u)\} \cup \mathrm{ch}(u)$ is contained in $N_G(u)$ by Proposition~\ref{prop:dfs}(2), and $\mathrm{par}(u) \notin \mathrm{ch}(u)$ since $\mathrm{dep}(\mathrm{par}(u)) = \mathrm{dep}(u) - 1 \ne \mathrm{dep}(u) + 1$. Thus $1 + |\mathrm{ch}(u)| \le \deg_G(u) \le M$, so $|\mathrm{ch}(u)| < M$, and the subsets $\mathrm{ch}_I(u), \mathrm{ch}_L(u) \subseteq \mathrm{ch}(u)$ also satisfy $|\mathrm{ch}_I(u)|, |\mathrm{ch}_L(u)| < M$.
+
+(5) Let $w \in W_{\mathrm{leaf}}$. Then $w \in I \setminus \{r\}$, so $\mathrm{ch}(w) \ne \varnothing$ by~\eqref{eq:6}, while $\mathrm{ch}_I(w) = \varnothing$ by~\eqref{eq:7}; hence $\mathrm{ch}_L(w) = \mathrm{ch}(w)$ is nonempty and has size strictly less than $M$ by (4). Clearly $\mathrm{ch}_L(w) \subseteq N_G(w) \cap L$. Conversely, let $\ell \in N_G(w) \cap L$. By (2), $w \prec \ell$ and $\ell \ne r$, so $w \preceq \mathrm{par}(\ell) \in I$. If $w \prec \mathrm{par}(\ell)$, then the child $c$ of $w$ along the chain to $\mathrm{par}(\ell)$ lies in $I$ by (1), hence in $\mathrm{ch}_I(w) = \varnothing$, impossible. Thus $\mathrm{par}(\ell) = w$ and $\ell \in \mathrm{ch}_L(w)$.
+
+(6) By Proposition~\ref{prop:dfs}(2), $E_T \subseteq E$. Whenever $a \preceq b$ in $I$, induction on $d = \mathrm{dep}(b) - \mathrm{dep}(a)$ constructs the upward-parent path $p$ from $a$ to $b$ in $T$ of length $d$ with vertex set $\{x \in I : a \preceq x \preceq b\}$ (using (1) to keep $\mathrm{par}(b) \in I$). In particular, every $a \in I$ is connected to $r$ in $T$, so $T$ is connected. To see that $T$ is acyclic, suppose $C$ is a cycle in $T$, choose a vertex $u$ on $C$ maximizing $\mathrm{dep}(u)$, and rotate $C$ to start at $u$. Both neighbors of $u$ along $C$ have depth at most $\mathrm{dep}(u)$, so by definition of $E_T$ both must equal $\mathrm{par}(u)$, contradicting that a cycle cannot immediately backtrack onto the same edge. Thus $T$ is a tree. Since $\mathrm{ch}_I(r) = \{r_1\}$, we have $N_T(r) = \{r_1\}$ and $\deg_T(r) = 1$; for $u \in I \setminus \{r\}$, we have $N_T(u) = \{\mathrm{par}(u)\} \sqcup \mathrm{ch}_I(u)$, so $\deg_T(u) = 1 + |\mathrm{ch}_I(u)|$, which equals $1$ if and only if $\mathrm{ch}_I(u) = \varnothing$, that is, $u \in W_{\mathrm{leaf}}$. If $u \in I \setminus \{r\}$ and $q$ is a path in $T$ from $u$ to $x$ avoiding $\mathrm{par}(u)$, induction along $q$ shows $u \preceq y$ for every vertex $y$ of $q$ (each step from $y$ with $u \preceq y$ either moves to a child of $y$ or moves to $\mathrm{par}(y)$, which still satisfies $u \preceq \mathrm{par}(y)$ when $y \ne u$ and is forbidden when $y = u$). If instead $q$ is a path in $T$ from $\mathrm{par}(u)$ to $x$ avoiding $u$ and $u \preceq x$, prepending $\{\mathrm{par}(u), u\}$ to the ancestor path from $u$ to $x$ gives a simple path from $\mathrm{par}(u)$ to $x$ containing $u$, contradicting uniqueness of paths in $T$.
+
+(7) By parts~(2) and~(6) and~\eqref{eq:8}, an edge $e \in E$ satisfies $c_f(e) = m$ if and only if $e \in E_T$ (since $0 < m$ and every value of $f$ is strictly less than $m$). Thus $c_f$ has blue trunk $I$. Since $\deg_T(u) \ge 1$ for every $u \in I$ (as $|I| \ge 2$ and $T$ is connected), $I$ is precisely the set of vertices incident to at least one edge of colour $m$ under $c_f$. Therefore any $c_f$-preserving $\varphi \in \mathrm{Aut}(G)$ preserves $E_T$, $I$, and $L = V \setminus I$, and restricts to an automorphism $\psi \in \mathrm{Aut}(T)$. Assume further that $f$ is leaf-injective on $I$ and that $\varphi(u) = u$ for all $u \in I$. Take any $\ell \in L$; then $\varphi(\ell) \in L$. For every $y \in V$, we have $y \in N_G(\ell)$ if and only if $y \in I$ and $\{\ell, y\} \in E$, which (since $\varphi(y) = y$ for $y \in I$ and $N_G(\varphi(\ell)) \subseteq I$) holds if and only if $y \in N_G(\varphi(\ell))$; thus $N_G(\varphi(\ell)) = N_G(\ell)$. Moreover, $\mathrm{par}(\ell)$ is the unique vertex of $N_G(\ell)$ maximizing $\mathrm{dep}$ (as every $y \in N_G(\ell)$ satisfies $y \prec \ell$ and hence $y \preceq \mathrm{par}(\ell)$, while $\mathrm{par}(\ell) \in N_G(\ell)$), so $N_G(\varphi(\ell)) = N_G(\ell)$ forces $\mathrm{par}(\varphi(\ell)) = \mathrm{par}(\ell) = u \in I$ and $\ell, \varphi(\ell) \in \mathrm{ch}_L(u)$. For each $y \in N_G(\ell)$, colour preservation yields
+\[
+f_u(\varphi(\ell), y) = c_f(\{\varphi(\ell), \varphi(y)\}) = c_f(\{\ell, y\}) = f_u(\ell, y),
+\]
+so leaf-injectivity at $u$ gives $\varphi(\ell) = \ell$. Hence $\varphi = \mathrm{id}_V$.
+
+(8) Fix $u \in I$. If $u = r$, $\mathrm{ch}_L(r) = \varnothing$ and any map is vacuously leaf-injective. If $u \ne r$, then for each $\ell \in \mathrm{ch}_L(u)$ we have $|N_G(\ell)| = \deg_G(\ell) \ge \delta$, so the set $\{0, \ldots, m - 1\}^{N_G(\ell)}$ of local colourings has size $m^{\deg_G(\ell)} \ge m^\delta = M$, whereas $|\mathrm{ch}_L(u)| < M$ by (4). Viewing each local colouring $\alpha : N_G(\ell) \to \{0, \ldots, m - 1\}$ via its graph $\{(y, \alpha(y)) : y \in N_G(\ell)\}$, Lemma~\ref{lem:avoid} (with $F = \varnothing$) selects pairwise distinct local colourings across all $\ell \in \mathrm{ch}_L(u)$, yielding a leaf-injective map $f^{\mathrm{base}}_u$.
+\end{proof}
+
+\section{Intrinsic Anchor-Relative Tree Codes and Subtree Abundance}\label{sec:codes}
+
+Retaining the setup of Section~\ref{subsec:part}, for any $(m + 1)$-edge-colouring $c : E \to \{0, 1, \ldots, m\}$, anchor $z \in I$, and vertex $u \in I$, let $P_T(z, u) \subseteq I$ be the vertex set of the unique path from $z$ to $u$ in $T$. For each $\ell \in V$, define the finite set $\mathrm{rec}_{c, z, u}(\ell) \subseteq \{0, 1\} \times \mathbb{N} \times \{0, \ldots, m\}$ as in~\eqref{eq:2}, and define the leaf-label multiset of $u$ by
+\begin{equation}\label{eq:9}
+\Lambda_{c, z}(u) = \begin{cases} \bigl\{\bigl\{\mathrm{rec}_{c, z, u}(\ell) : \ell \in N_G(u) \setminus I\bigr\}\bigr\} & \text{if } \deg_T(u) = 1, \\ \varnothing & \text{if } \deg_T(u) \ne 1. \end{cases}
+\end{equation}
+
+For every adjacent pair $\{p, u\} \in E_T$, the unique recursive \emph{intrinsic code} $\mathrm{code}_{c, z}(p, u)$ of the branch of $T$ at $u$ directed away from $p$ is given by
+\begin{equation}\label{eq:10}
+\mathrm{code}_{c, z}(p, u) = \Bigl(\Lambda_{c, z}(u),\, \bigl\{\bigl\{\mathrm{code}_{c, z}(u, v) : v \in N_T(u) \setminus \{p\}\bigr\}\bigr\}\Bigr).
+\end{equation}
+
+Formally, since every simple path in $T$ starting at $u$ and avoiding $p$ has length strictly less than $|I|$, we define a finite-depth code $\mathrm{code}^{(n)}_{c, z}(p, u)$ for $n \in \mathbb{N}$ (valued in the inductively defined type $\mathcal{C}_0 = \{\star\}$, $\mathcal{C}_{n + 1} = \mathrm{Multiset}(\mathcal{P}_{\mathrm{fin}}(\{0, 1\} \times \mathbb{N} \times \{0, \ldots, m\})) \times \mathrm{Multiset}(\mathcal{C}_n)$) by iterating~\eqref{eq:10} for $n$ steps, set $\mathrm{code}_{c, z}(p, u) = \mathrm{code}^{(|I|)}_{c, z}(p, u) \in \mathcal{C}_{|I|}$, and embed $\mathcal{C}_n \hookrightarrow \mathcal{C}_{n + 1}$ via the canonical injection $\iota_n$ induced on the second coordinate; because the branch at $u$ away from $p$ has height strictly less than $|I|$, we have the exact unfolding identity
+\begin{equation}\label{eq:11}
+\iota_{|I|}\bigl(\mathrm{code}_{c, z}(p, u)\bigr) = \Bigl(\Lambda_{c, z}(u),\, \bigl\{\bigl\{\mathrm{code}_{c, z}(u, v) : v \in N_T(u) \setminus \{p\}\bigr\}\bigr\}\Bigr),
+\end{equation}
+which satisfies all the same equality properties as~\eqref{eq:10} because $\iota_{|I|}$ is injective.
+
+\begin{lemma}[Equivariance and locality of intrinsic codes]\label{lem:equiv}
+Let $z \in I$ and $\{p, u\} \in E_T$.
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item (Equivariance.) If $\varphi \in \mathrm{Aut}(G)$ preserves $c$ and restricts to $\psi \in \mathrm{Aut}(T)$ on $I$, then $\mathrm{code}_{c, \psi(z)}(\psi(p), \psi(u)) = \mathrm{code}_{c, z}(p, u)$.
+\item (Locality.) Let $c_1, c_2$ be $(m + 1)$-edge-colourings of $G$. Suppose that for every $w \in I$ with $\deg_T(w) = 1$ reachable from $u$ in $T$ by a simple path avoiding $p$, every $\ell \in N_G(w) \setminus I$, and every $y \in N_G(\ell) \cap I$, one has $c_1(\{\ell, y\}) = c_2(\{\ell, y\})$. Then $\mathrm{code}_{c_1, z}(p, u) = \mathrm{code}_{c_2, z}(p, u)$.
+\item (Subtree and upward specialization for $c_f$.) Let $f, f'$ be leaf-palette assignments and $v \in I \setminus \{r\}$. If $f_w = f'_w$ for all $w \in W_{\mathrm{leaf}}$ with $v \preceq w$, then $\mathrm{code}_{c_f, z}(\mathrm{par}(v), v) = \mathrm{code}_{c_{f'}, z}(\mathrm{par}(v), v)$. Conversely, if no vertex $w \in W_{\mathrm{leaf}}$ has a leaf child $\ell \in \mathrm{ch}_L(w)$ adjacent to $r$, and if $f_w = f'_w$ for all $w \notin W_{\mathrm{leaf}}$ and also for all $w \in W_{\mathrm{leaf}}$ with $v \not\preceq w$, then $\mathrm{code}_{c_f, z}(v, \mathrm{par}(v)) = \mathrm{code}_{c_{f'}, z}(v, \mathrm{par}(v))$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Because $\psi \in \mathrm{Aut}(T)$ maps the unique path from $z$ to $u'$ onto the unique path from $\psi(z)$ to $\psi(u')$ and satisfies $\mathrm{dist}_T(\psi(z), \psi(y)) = \mathrm{dist}_T(z, y)$ (Lemma~\ref{lem:tree-basic}(1)), and $\varphi$ preserves $I$, $E$, and $c$, reindexing $y \mapsto \psi(y)$ yields $\mathrm{rec}_{c, \psi(z), \psi(u')}(\varphi(\ell)) = \mathrm{rec}_{c, z, u'}(\ell)$ for all $u' \in I$ and $\ell \in V$. Since $\deg_T(\psi(u')) = \deg_T(u')$ and $\varphi$ bijects $N_G(u') \setminus I$ onto $N_G(\psi(u')) \setminus I$, we get $\Lambda_{c, \psi(z)}(\psi(u')) = \Lambda_{c, z}(u')$. Induction on the recursion depth $n$, reindexing $N_T(u') \setminus \{p'\}$ via $\psi$, yields $\mathrm{code}^{(n)}_{c, \psi(z)}(\psi(p), \psi(u)) = \mathrm{code}^{(n)}_{c, z}(p, u)$, and setting $n = |I|$ gives (1).
+
+(2) Follows immediately by induction on $n$: at $u$ the hypothesis implies $\Lambda_{c_1, z}(u) = \Lambda_{c_2, z}(u)$, and for each $v \in N_T(u) \setminus \{p\}$, prepending $\{u, v\}$ to any simple path from $v$ to $w$ avoiding $u$ yields a simple path from $u$ to $w$ avoiding $p$ (since $T$ is acyclic and $v \ne p$).
+
+(3) Combine part~(2) with~\eqref{eq:8} and Proposition~\ref{prop:trunk}(5)--(6). For the downward branch $(\mathrm{par}(v), v)$, every degree-$1$ vertex $w$ of $T$ reachable from $v$ without passing through $\mathrm{par}(v)$ satisfies $v \preceq w$ (hence $w \ne r$, so $w \in W_{\mathrm{leaf}}$) and $N_G(w) \setminus I = \mathrm{ch}_L(w)$, so $c_f(\{\ell, y\}) = f_w(\ell, y) = f'_w(\ell, y) = c_{f'}(\{\ell, y\})$. For the upward branch $(v, \mathrm{par}(v))$, every degree-$1$ vertex $w$ of $T$ reachable from $\mathrm{par}(v)$ without passing through $v$ satisfies $v \not\preceq w$: if $w \in W_{\mathrm{leaf}}$, then each $\ell \in N_G(w) \setminus I = \mathrm{ch}_L(w)$ has $\mathrm{par}(\ell) = w$ and hence $f_w = f'_w$; if $w = r$, then each $\ell \in N_G(r) \setminus I$ satisfies $\mathrm{par}(\ell) \notin W_{\mathrm{leaf}}$ (as no $w' \in W_{\mathrm{leaf}}$ has a leaf child adjacent to $r$), so $f_{\mathrm{par}(\ell)} = f'_{\mathrm{par}(\ell)}$ as well.
+\end{proof}
+
+\begin{lemma}[Flag-distance injectivity on leaf neighborhoods]\label{lem:flag}
+Let $z, v \in I$ satisfy $z \prec v$ and $v \in W_{\mathrm{leaf}}$, and let $\ell \in \mathrm{ch}_L(v)$. If $y_1, y_2 \in N_G(\ell)$ satisfy
+\[
+\mathbf{1}_{y_1 \in P_T(z, v) \setminus \{z\}} = \mathbf{1}_{y_2 \in P_T(z, v) \setminus \{z\}} \qquad \text{and} \qquad \mathrm{dist}_T(z, y_1) = \mathrm{dist}_T(z, y_2),
+\]
+then $y_1 = y_2$.
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:trunk}(2), for each $i \in \{1, 2\}$ we have $y_i \in I$ and $y_i \prec \ell$, hence $y_i \preceq \mathrm{par}(\ell) = v$. Since both $y_i$ and $z$ are ancestors of $v$, they are comparable under $\preceq$; and by Proposition~\ref{prop:trunk}(6), $P_T(z, v) = \{x \in I : z \preceq x \preceq v\}$, so $y_i \in P_T(z, v) \setminus \{z\}$ holds if and only if $z \prec y_i$, while its negation holds if and only if $y_i \preceq z$. Moreover, by Lemma~\ref{lem:tree-basic}(2) and Proposition~\ref{prop:trunk}(6), $\mathrm{dist}_T(z, y_i) = \mathrm{dep}(y_i) - \mathrm{dep}(z)$ when $z \prec y_i$, and $\mathrm{dist}_T(z, y_i) = \mathrm{dep}(z) - \mathrm{dep}(y_i)$ (with $\mathrm{dep}(y_i) \le \mathrm{dep}(z)$) when $y_i \preceq z$. Because $y_1$ and $y_2$ have the same indicator flag and the same distance to $z$, either both satisfy $z \prec y_i$ or both satisfy $y_i \preceq z$, and in either case $\mathrm{dep}(y_1) = \mathrm{dep}(y_2)$. Proposition~\ref{prop:trunk}(2) then yields $y_1 = y_2$.
+\end{proof}
+
+Given $z, v \in I$ and a leaf-palette assignment $f$, say that $f$ is \emph{$z$-good at $v$} (written $\mathrm{Good}(z, v; f)$) if:
+
+\begin{itemize}[leftmargin=1.8em]
+\item $f$ is leaf-injective at every $w \in W_{\mathrm{leaf}}$ with $v \preceq w$; and
+\item for every $u \in I$ with $v \preceq u$ and all $c_1, c_2 \in \mathrm{ch}_I(u)$, the equality $\mathrm{code}_{c_f, z}(u, c_1) = \mathrm{code}_{c_f, z}(u, c_2)$ implies $c_1 = c_2$.
+\end{itemize}
+
+By Lemma~\ref{lem:equiv}(3), $\mathrm{Good}(z, v; f)$ for $v \in I \setminus \{r\}$ depends only on the restriction of $f$ to $\{w \in W_{\mathrm{leaf}} : v \preceq w\}$.
+
+\begin{lemma}[Pointwise subtree stabilization]\label{lem:stab}
+Let $z, v \in I$ with $v \ne r$, let $f$ satisfy $\mathrm{Good}(z, v; f)$, and let $\varphi \in \mathrm{Aut}(G)$ preserve $c_f$ with restriction $\psi \in \mathrm{Aut}(T)$. If $\psi(z) = z$, $\psi(v) = v$, and $\psi(\mathrm{par}(v)) = \mathrm{par}(v)$, then $\psi(x) = x$ for every $x \in I$ with $v \preceq x$.
+\end{lemma}
+
+\begin{proof}
+We induct on $d \ge \mathrm{dep}(x) - \mathrm{dep}(v)$. If $\mathrm{dep}(x) = \mathrm{dep}(v)$, then $x = v$ and $\psi(v) = v$. Suppose $v \prec x$ and $\mathrm{dep}(x) - \mathrm{dep}(v) \le d + 1$. Then $x \ne r$, $u = \mathrm{par}(x) \in I$ satisfies $v \preceq u$ and $\mathrm{dep}(u) - \mathrm{dep}(v) \le d$, so $\psi(u) = u$ by the induction hypothesis. We also have $\psi(\mathrm{par}(u)) = \mathrm{par}(u)$: if $u = v$ this holds by assumption, and if $v \prec u$ then $v \preceq \mathrm{par}(u)$ with $\mathrm{dep}(\mathrm{par}(u)) - \mathrm{dep}(v) \le d$, so the induction hypothesis applies again. Since $\{u, x\} \in E_T$ and $\psi(u) = u$, we have $\{u, \psi(x)\} \in E_T$, and $\psi(x) \ne \mathrm{par}(u)$ because $\psi(\mathrm{par}(u)) = \mathrm{par}(u) \ne x$ (as $\mathrm{dep}(x) = \mathrm{dep}(u) + 1 \ne \mathrm{dep}(\mathrm{par}(u))$). Hence both $x$ and $\psi(x)$ belong to $\mathrm{ch}_I(u)$. By Lemma~\ref{lem:equiv}(1) and $\psi(z) = z$, $\psi(u) = u$,
+\[
+\mathrm{code}_{c_f, z}(u, \psi(x)) = \mathrm{code}_{c_f, \psi(z)}(\psi(u), \psi(x)) = \mathrm{code}_{c_f, z}(u, x),
+\]
+so the second condition of $\mathrm{Good}(z, v; f)$ gives $\psi(x) = x$.
+\end{proof}
+
+For $z, v \in I$, define the set of achievable $z$-good codes at $v$ by
+\begin{equation}\label{eq:12}
+\mathcal{A}(z, v) = \bigl\{\mathrm{code}_{c_f, z}(\mathrm{par}(v), v) : f \text{ a leaf-palette assignment satisfying } \mathrm{Good}(z, v; f)\bigr\} \subseteq \mathcal{C}_{|I|}.
+\end{equation}
+
+\begin{proposition}[Subtree $M$-abundance and avoidant sibling splicing]\label{prop:subabund}\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item \textup{(}Abundance.\textup{)} For all $z, v \in I$ with $z \prec v$, $|\mathcal{A}(z, v)| \ge M$.
+\item \textup{(}Sibling splicing.\textup{)} Let $f^{(0)}$ be a leaf-palette assignment, let $z, p \in I$, let $S \subseteq \mathrm{ch}_I(p)$ satisfy $z \prec v$ for all $v \in S$, and let $F \subseteq \mathcal{C}_{|I|}$ be a finite set satisfying $|F| + |S| \le M$. Then there exists a leaf-palette assignment $f$ such that:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.0em]
+\item $f_w = f^{(0)}_w$ for every $w \in V$ outside $\bigcup_{v \in S} \{w' \in W_{\mathrm{leaf}} : v \preceq w'\}$;
+\item for every $v \in S$, $\mathrm{Good}(z, v; f)$ holds and $\mathrm{code}_{c_f, z}(p, v) \notin F$; and
+\item for all $v_1, v_2 \in S$, $\mathrm{code}_{c_f, z}(p, v_1) = \mathrm{code}_{c_f, z}(p, v_2)$ implies $v_1 = v_2$.
+\end{enumerate}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Note first that $\mathrm{dep}(v) < |V|$ for every $v \in I$ (as the ancestor path from $r$ to $v$ has $\mathrm{dep}(v) + 1 \le |I| \le |V|$ distinct vertices), and $z \prec v$ implies $v \ne r$. We prove $|\mathcal{A}(z, v)| \ge M$ by induction on $|V| - \mathrm{dep}(v)$.
+
+\emph{Leaf case ($v \in W_{\mathrm{leaf}}$).} By Proposition~\ref{prop:trunk}(5), $1 \le |\mathrm{ch}_L(v)| < M$ and $N_G(v) \setminus I = N_G(v) \cap L = \mathrm{ch}_L(v)$. For each $\ell \in \mathrm{ch}_L(v)$ and each local colouring $\alpha : N_G(\ell) \to \{0, \ldots, m - 1\}$, define
+\[
+\rho_\ell(\alpha) = \bigl\{\bigl(\mathbf{1}_{y \in P_T(z, v) \setminus \{z\}},\, \mathrm{dist}_T(z, y),\, \alpha(y)\bigr) : y \in N_G(\ell)\bigr\}.
+\]
+
+If $\rho_\ell(\alpha_1) = \rho_\ell(\alpha_2)$, then for every $y \in N_G(\ell)$ there exists $y' \in N_G(\ell)$ having the same indicator flag, the same $T$-distance to $z$, and $\alpha_2(y') = \alpha_1(y)$; Lemma~\ref{lem:flag} yields $y' = y$, so $\alpha_1(y) = \alpha_2(y)$. Thus $\rho_\ell$ is injective, and its image $R_\ell$ has cardinality
+\[
+|R_\ell| = m^{|N_G(\ell)|} = m^{\deg_G(\ell)} \ge m^\delta = M.
+\]
+
+Applying Lemma~\ref{lem:abund} to the family $(R_\ell)_{\ell \in \mathrm{ch}_L(v)}$ (with $1 \le |\mathrm{ch}_L(v)| < M$) produces $M$ maps $g_0, \ldots, g_{M - 1}$ with $g_t(\ell) = \rho_\ell(\alpha_{t, \ell}) \in R_\ell$, each $g_t$ injective on $\mathrm{ch}_L(v)$, and the $M$ image sets $\mathrm{im}(g_t)$ pairwise distinct. For each $t \in \{0, \ldots, M - 1\}$, define $f^{(t)}$ by updating $f^{\mathrm{base}}$ only at $v$, setting $f^{(t)}_v(\ell, y) = \alpha_{t, \ell}(y)$ for $\ell \in \mathrm{ch}_L(v)$ and $y \in N_G(\ell)$ (and $0$ otherwise). Then $\mathrm{rec}_{c_{f^{(t)}}, z, v}(\ell) = \rho_\ell(\alpha_{t, \ell}) = g_t(\ell)$ for all $\ell \in \mathrm{ch}_L(v)$. Since $v \in W_{\mathrm{leaf}}$, no $u \in I$ satisfies $v \prec u$ and $\mathrm{ch}_I(v) = \varnothing$; moreover, if $\ell_1, \ell_2 \in \mathrm{ch}_L(v)$ share the same neighborhood and the same $f^{(t)}_v$-values, then $g_t(\ell_1) = \mathrm{rec}_{c_{f^{(t)}}, z, v}(\ell_1) = \mathrm{rec}_{c_{f^{(t)}}, z, v}(\ell_2) = g_t(\ell_2)$, forcing $\ell_1 = \ell_2$ by injectivity of $g_t$. Hence $\mathrm{Good}(z, v; f^{(t)})$ holds. Finally, $\deg_T(v) = 1$ and $N_T(v) \setminus \{\mathrm{par}(v)\} = \varnothing$, so by~\eqref{eq:11}
+\[
+\iota_{|I|}\bigl(\mathrm{code}_{c_{f^{(t)}}, z}(\mathrm{par}(v), v)\bigr) = \bigl(\{\{g_t(\ell) : \ell \in \mathrm{ch}_L(v)\}\},\, \varnothing\bigr).
+\]
+
+Because each $g_t$ is injective, the multiset $\{\{g_t(\ell) : \ell \in \mathrm{ch}_L(v)\}\}$ is the multiplicity-one multiset of $\mathrm{im}(g_t)$; since $\mathrm{im}(g_0), \ldots, \mathrm{im}(g_{M - 1})$ are pairwise distinct, the $M$ codes $\mathrm{code}_{c_{f^{(t)}}, z}(\mathrm{par}(v), v) \in \mathcal{A}(z, v)$ are pairwise distinct.
+
+\emph{Internal case ($v \notin W_{\mathrm{leaf}}$).} Since $v \in I \setminus \{r\}$ and $v \notin W_{\mathrm{leaf}}$, the set $\mathrm{ch}_I(v)$ is nonempty, and Proposition~\ref{prop:trunk}(4) gives $1 \le |\mathrm{ch}_I(v)| < M$. Every $u \in \mathrm{ch}_I(v)$ satisfies $\mathrm{par}(u) = v$, $\mathrm{dep}(u) = \mathrm{dep}(v) + 1$, and $z \prec v \prec u$, so the induction hypothesis gives $|\mathcal{A}(z, u)| \ge M$. Applying Lemma~\ref{lem:abund} to $(\mathcal{A}(z, u))_{u \in \mathrm{ch}_I(v)}$ produces $M$ injective maps $g_0, \ldots, g_{M - 1}$ with $g_t(u) = \mathrm{code}_{c_{h^{(t, u)}}, z}(v, u)$ for some assignment $h^{(t, u)}$ satisfying $\mathrm{Good}(z, u; h^{(t, u)})$, such that $\mathrm{im}(g_0), \ldots, \mathrm{im}(g_{M - 1})$ are pairwise distinct. Since distinct $u_1, u_2 \in \mathrm{ch}_I(v)$ share the same depth $\mathrm{dep}(v) + 1$, their descendant sets $\{w \in W_{\mathrm{leaf}} : u \preceq w\}$ are pairwise disjoint. For each $t$, define $f^{(t)}_w = h^{(t, u)}_w$ whenever $w \in W_{\mathrm{leaf}}$ satisfies $u \preceq w$ for the (unique) $u \in \mathrm{ch}_I(v)$, and $f^{(t)}_w = f^{\mathrm{base}}_w$ otherwise. By Lemma~\ref{lem:equiv}(3), for every $u \in \mathrm{ch}_I(v)$ we have $\mathrm{code}_{c_{f^{(t)}}, z}(v, u) = g_t(u)$ and $\mathrm{Good}(z, u; f^{(t)})$. Since $v \notin W_{\mathrm{leaf}}$, every $w \in W_{\mathrm{leaf}}$ with $v \preceq w$ lies below some $u \in \mathrm{ch}_I(v)$, and sibling codes at $v$ are pairwise distinct because $g_t$ is injective; hence $\mathrm{Good}(z, v; f^{(t)})$ holds. By Proposition~\ref{prop:trunk}(6), $\deg_T(v) \ne 1$ and $N_T(v) \setminus \{\mathrm{par}(v)\} = \mathrm{ch}_I(v)$, so~\eqref{eq:11} yields
+\[
+\iota_{|I|}\bigl(\mathrm{code}_{c_{f^{(t)}}, z}(\mathrm{par}(v), v)\bigr) = \bigl(\varnothing,\, \{\{g_t(u) : u \in \mathrm{ch}_I(v)\}\}\bigr),
+\]
+and pairwise distinctness of $\mathrm{im}(g_0), \ldots, \mathrm{im}(g_{M - 1})$ again implies that the $M$ resulting codes $\mathrm{code}_{c_{f^{(t)}}, z}(\mathrm{par}(v), v)$ in $\mathcal{A}(z, v)$ are pairwise distinct.
+
+(2) By (1), $|\mathcal{A}(z, v)| \ge M$ for each $v \in S$. Since $|F| + |S| \le M$, Lemma~\ref{lem:avoid} chooses an injective map $g : S \to \mathcal{C}_{|I|}$ with $g(v) \in \mathcal{A}(z, v) \setminus F$ for all $v \in S$. Pick a witness $h^{(v)}$ for each $g(v) \in \mathcal{A}(z, v)$. Because all $v \in S \subseteq \mathrm{ch}_I(p)$ have depth $\mathrm{dep}(p) + 1$, the sets $\{w \in W_{\mathrm{leaf}} : v \preceq w\}$ ($v \in S$) are pairwise disjoint; defining $f_w = h^{(v)}_w$ on $\{w \in W_{\mathrm{leaf}} : v \preceq w\}$ for each $v \in S$ and $f_w = f^{(0)}_w$ elsewhere satisfies all three conclusions by Lemma~\ref{lem:equiv}(3) (since $\mathrm{par}(v) = p$ for $v \in S$).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:trunk}: The Five-Way Root and Center Analysis}\label{sec:proof}
+
+Continuing with the setup of Sections 4.2 and 5, define the two-leaf-neighbor subset $L_2 \subseteq L$ by
+\begin{equation}\label{eq:13}
+L_2 = \bigl\{\ell \in L : \bigl|\{y \in I : \{\ell, y\} \in E \text{ and } \deg_T(y) = 1\}\bigr| = 2\bigr\}.
+\end{equation}
+
+\begin{lemma}[Characterization and invariance of $L_2$, and root-to-trunk rigidity]\label{lem:L2}\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item $L_2 = \{\ell \in L : \mathrm{par}(\ell) \in W_{\mathrm{leaf}} \text{ and } \{\ell, r\} \in E\} = \bigsqcup_{w \in W_{\mathrm{leaf}}} \{\ell \in \mathrm{ch}_L(w) : \{\ell, r\} \in E\}$.
+\item For every leaf-palette assignment $f$ and every $c_f$-preserving $\varphi \in \mathrm{Aut}(G)$, one has $\varphi(L_2) = L_2$.
+\item If $f$ is leaf-injective at every $u \in I$, satisfies $\mathrm{Good}(r, r_1; f)$, and forces $\psi(r) = r$ for the restriction $\psi = \varphi|_I \in \mathrm{Aut}(T)$ of every $c_f$-preserving $\varphi \in \mathrm{Aut}(G)$, then $c_f$ is distinguishing.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For any $\ell \in L$, we have $\ell \ne r$. Let $S_\ell = \{y \in I : \{\ell, y\} \in E \text{ and } \deg_T(y) = 1\}$. For every $y \in S_\ell$, Proposition~\ref{prop:trunk}(6) gives $y = r$ or $y \in W_{\mathrm{leaf}}$, and in the latter case Proposition~\ref{prop:trunk}(5) gives $\ell \in \mathrm{ch}_L(y)$ and hence $y = \mathrm{par}(\ell)$. Thus $S_\ell \subseteq \{r, \mathrm{par}(\ell)\}$. If $|S_\ell| = 2$, equality holds with $\mathrm{par}(\ell) \ne r$, giving $\mathrm{par}(\ell) \in W_{\mathrm{leaf}}$, $\ell \in \mathrm{ch}_L(\mathrm{par}(\ell))$, and $\{\ell, r\} \in E$. Conversely, if $w \in W_{\mathrm{leaf}}$, $\ell \in \mathrm{ch}_L(w)$, and $\{\ell, r\} \in E$, then $w \ne r$, $\mathrm{par}(\ell) = w$, and $S_\ell = \{r, w\}$ has cardinality $2$.
+
+(2) By Proposition~\ref{prop:trunk}(7), $\varphi$ preserves $I$, $L$, and $E$, and $\psi = \varphi|_I \in \mathrm{Aut}(T)$ preserves $\deg_T$, so $\psi$ bijects $S_\ell$ onto $S_{\varphi(\ell)}$ for every $\ell \in L$.
+
+(3) Let $\varphi \in \mathrm{Aut}(G)$ preserve $c_f$, and let $\psi = \varphi|_I \in \mathrm{Aut}(T)$. By assumption $\psi(r) = r$. Since $N_T(r) = \{r_1\}$, we also have $\psi(r_1) = r_1$, and $\mathrm{par}(r_1) = r$. Applying Lemma~\ref{lem:stab} with $z = r$ and $v = r_1$ fixes every $x \in I$ with $r_1 \preceq x$. Every $u \in I \setminus \{r\}$ satisfies $r_1 \preceq u$ (since $\mathrm{dep}(u) \ge 1$ and the depth-$1$ ancestor $\mathrm{par}^{\mathrm{dep}(u) - 1}(u)$ is a child of $r$, hence equal to $r_1$ by Proposition~\ref{prop:trunk}(3)), so $\varphi(u) = u$ for all $u \in I$. Proposition~\ref{prop:trunk}(7) concludes that $c_f$ is distinguishing.
+\end{proof}
+
+We split the construction of $c_f$ according to $|I|$ and $L_2$: Proposition~\ref{prop:AB} settles all cases with $|I| = 2$ or $L_2 \ne \varnothing$ (Cases A, B1, and B2), and Proposition~\ref{prop:C} settles $|I| \ge 3$ with $L_2 = \varnothing$ (Cases C1 and C2). Note that when $|I| \ge 3$, $r_1$ cannot belong to $W_{\mathrm{leaf}}$ (as any $x \in I \setminus \{r, r_1\}$ satisfies $r_1 \prec x$, giving $\mathrm{ch}_I(r_1) \ne \varnothing$); we nevertheless record the two subcases of $L_2 \ne \varnothing$ uniformly according to whether every element of $L_2$ shares a single attachment vertex $w_0 \in W_{\mathrm{leaf}}$ or is dispersed across multiple vertices of $W_{\mathrm{leaf}}$.
+
+\begin{proposition}[Cases A, B1, and B2: $|I| = 2$ or $L_2 \ne \varnothing$]\label{prop:AB}
+If $|I| = 2$ or $L_2 \ne \varnothing$, then there exists a leaf-palette assignment $f$ such that $c_f$ is distinguishing (and has blue trunk $I$).
+\end{proposition}
+
+\begin{proof}
+\emph{Case~A ($|I| = 2$).} By Proposition~\ref{prop:trunk}(3), both $r$ and $r_1$ lie in $I$ with $r \ne r_1$, so $I = \{r, r_1\}$. Every $\ell \in L$ satisfies $N_G(\ell) \subseteq I$ and $|N_G(\ell)| \ge \delta \ge 2$, forcing $N_G(\ell) = I$ and $\delta = 2$, as well as $\mathrm{par}(\ell) = r_1$ (since $\mathrm{ch}_L(r) = \varnothing$). Hence $L = \mathrm{ch}_L(r_1)$, and Proposition~\ref{prop:trunk}(2) and (4) give $1 \le |L| < M = m^2 = m^{|I|}$. Applying Lemma~\ref{lem:asym} with $U = I$, $a = r$, $b = r_1$, and $s = |L|$ yields a set $F \subseteq \{0, \ldots, m - 1\}^I$ of size $|L|$ with $|\{h \in F : h(r) = 1\}| < |\{h \in F : h(r_1) = 1\}|$. Choose a bijection $\ell \mapsto h_\ell$ from $L$ onto $F$, and set $f_{r_1}(\ell, y) = h_\ell(y)$ for $\ell \in L$ and $y \in I$ (with $f_u = 0$ elsewhere). Then $f$ is leaf-injective on $I$ (since $\mathrm{ch}_L(r) = \varnothing$ and $\ell \mapsto h_\ell$ is injective on $\mathrm{ch}_L(r_1) = L$). If $\varphi \in \mathrm{Aut}(G)$ preserves $c_f$, then $\varphi(I) = I$ and $\varphi(L) = L$. Were $\varphi(r) = r_1$, we would also have $\varphi(r_1) = r$, and $\ell \mapsto \varphi(\ell)$ would biject $\{\ell \in L : c_f(\{\ell, r\}) = 1\}$ onto $\{\ell \in L : c_f(\{\ell, r_1\}) = 1\}$, contradicting the strict inequality
+\begin{align*}
+\bigl|\{\ell \in L : c_f(\{\ell, r\}) = 1\}\bigr| &= \bigl|\{h \in F : h(r) = 1\}\bigr|\\
+&< \bigl|\{h \in F : h(r_1) = 1\}\bigr| = \bigl|\{\ell \in L : c_f(\{\ell, r_1\}) = 1\}\bigr|
+\end{align*}
+(here $1 \in \{0, \ldots, m - 1\}$ is strictly less than the trunk colour $m$). Hence $\varphi(r) = r$ and $\varphi(r_1) = r_1$, so $c_f$ is distinguishing by Proposition~\ref{prop:trunk}(7).
+
+\emph{Cases B1 and B2 ($|I| \ge 3$ and $L_2 \ne \varnothing$).} Set $L_2(w) = \{\ell \in \mathrm{ch}_L(w) : \{\ell, r\} \in E\}$ for each $w \in W_{\mathrm{leaf}}$, so $L_2 = \bigsqcup_{w \in W_{\mathrm{leaf}}} L_2(w)$ by Lemma~\ref{lem:L2}(1). Define the active attachment set $W_2 = \{w \in W_{\mathrm{leaf}} : L_2(w) \ne \varnothing\}$, which is nonempty since $L_2 \ne \varnothing$.
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Subcase B1 ($|W_2| \ge 2$).} Because $\mathrm{Good}(r, r_1; f)$ exists by choosing a single element of $\mathcal{A}(r, r_1)$ (nonempty by Proposition~\ref{prop:subabund}(1) since $r \prec r_1$ and $M \ge 4$), pick $f^{(0)}$ satisfying $\mathrm{Good}(r, r_1; f^{(0)})$, and define $f_w = f^{(0)}_w$ for $w \in W_{\mathrm{leaf}}$ and $f_w = f^{\mathrm{base}}_w$ for $w \notin W_{\mathrm{leaf}}$. Then $f$ is leaf-injective on all of $I$ and satisfies $\mathrm{Good}(r, r_1; f)$ by Lemma~\ref{lem:equiv}(3). Let $\varphi \in \mathrm{Aut}(G)$ preserve $c_f$, with $\psi = \varphi|_I \in \mathrm{Aut}(T)$, and suppose for contradiction that $\psi(r) = w \ne r$. Since $\deg_T(w) = \deg_T(r) = 1$, Proposition~\ref{prop:trunk}(6) gives $w \in W_{\mathrm{leaf}}$. Pick $w_1 \in W_2 \setminus \{w\}$ (which exists since $|W_2| \ge 2$) and pick $\ell \in L_2(w_1) \subseteq L_2$. By Lemma~\ref{lem:L2}(2), $\ell' = \varphi^{-1}(\ell) \in L_2$, so $\{\ell', r\} \in E$ by Lemma~\ref{lem:L2}(1). Applying $\varphi$ yields $\{\ell, w\} = \{\varphi(\ell'), \varphi(r)\} \in E$, so $\ell \in N_G(w) \cap L = \mathrm{ch}_L(w)$ by Proposition~\ref{prop:trunk}(5), forcing $w = \mathrm{par}(\ell) = w_1$, a contradiction. Therefore $\psi(r) = r$, and Lemma~\ref{lem:L2}(3) shows that $c_f$ is distinguishing.
+\item \emph{Subcase B2 ($W_2 = \{w_0\}$ for a single $w_0 \in W_{\mathrm{leaf}}$).} Here $L_2 = L_2(w_0) = \{\ell \in \mathrm{ch}_L(w_0) : \{\ell, r\} \in E\}$ is nonempty and contained in $\mathrm{ch}_L(w_0)$. Let $\mathcal{U} = \{N_G(\ell) : \ell \in L_2\}$ be the nonempty family of neighborhoods realized on $L_2$, and for each $U \in \mathcal{U}$ set
+\[
+\mathrm{grp}(U) = \{\ell \in \mathrm{ch}_L(w_0) : N_G(\ell) = U\}.
+\]
+Notice that every $\ell \in \mathrm{grp}(U)$ automatically belongs to $L_2$: choosing $\ell_0 \in L_2$ with $N_G(\ell_0) = U$, we have $r \in U$ and $w_0 = \mathrm{par}(\ell_0) \in U$ (with $r \ne w_0$ since $w_0 \in W_{\mathrm{leaf}}$), so $N_G(\ell) = U$ implies $\{\ell, r\} \in E$ and $\ell \in L_2(w_0) = L_2$. Thus $L_2 = \bigsqcup_{U \in \mathcal{U}} \mathrm{grp}(U)$. Furthermore, for each $U \in \mathcal{U}$ we have $|U| = \deg_G(\ell_0) \ge \delta$ and, by Proposition~\ref{prop:trunk}(4),
+\[
+1 \le |\mathrm{grp}(U)| \le |\mathrm{ch}_L(w_0)| < M = m^\delta \le m^{|U|}.
+\]
+Applying Lemma~\ref{lem:asym} to each $U \in \mathcal{U}$ (with $a = r$, $b = w_0$, and $s = |\mathrm{grp}(U)|$) yields an injection $e_U : \mathrm{grp}(U) \to \{0, \ldots, m - 1\}^U$ satisfying
+\[
+\bigl|\{\ell \in \mathrm{grp}(U) : e_U(\ell)(r) = 1\}\bigr| < \bigl|\{\ell \in \mathrm{grp}(U) : e_U(\ell)(w_0) = 1\}\bigr|.
+\]
+Define $g_{w_0} : V \times V \to \{0, \ldots, m - 1\}$ on $\ell \in \mathrm{ch}_L(w_0)$ by $g_{w_0}(\ell, y) = e_{N_G(\ell)}(\ell)(y)$ when $N_G(\ell) \in \mathcal{U}$ and $y \in N_G(\ell)$, and $g_{w_0}(\ell, y) = f^{\mathrm{base}}_{w_0}(\ell, y)$ when $N_G(\ell) \notin \mathcal{U}$ (and $0$ elsewhere). Then $g_{w_0}$ is leaf-injective at $w_0$ (injectivity of $e_U$ separates pairs with $N_G(\ell_1) = N_G(\ell_2) = U \in \mathcal{U}$, while $f^{\mathrm{base}}_{w_0}$ separates pairs outside $\mathcal{U}$), and summing the strict inequality over the nonempty family $\mathcal{U}$ gives
+\begin{equation}\label{eq:14}
+\bigl|\{\ell \in L_2 : g_{w_0}(\ell, r) = 1\}\bigr| < \bigl|\{\ell \in L_2 : g_{w_0}(\ell, w_0) = 1\}\bigr|.
+\end{equation}
+We now extend $g_{w_0}$ to an assignment $f$ with $f_{w_0} = g_{w_0}$, leaf-injective on all of $I$, and satisfying $\mathrm{Good}(r, r_1; f)$. Specifically, for every $p \in I$ with $p \preceq w_0$, we prove by induction on $t = \mathrm{dep}(w_0) - \mathrm{dep}(p)$ that there exists $f$ with $f_{w_0} = g_{w_0}$, leaf-injective on $I$, and satisfying $\mathrm{Good}(r, p; f)$ whenever $p \ne r$. At $t = 0$, $p = w_0$, and updating $f^{\mathrm{base}}$ at $w_0$ to $g_{w_0}$ works immediately (since $\mathrm{ch}_I(w_0) = \varnothing$). For the step from $t$ to $t + 1$, let $u \in \mathrm{ch}_I(p)$ be the unique child of $p$ with $u \preceq w_0$, and let $f^{(0)}$ be the assignment obtained for $u$ (so $f^{(0)}_{w_0} = g_{w_0}$, $f^{(0)}$ is leaf-injective on $I$, and $\mathrm{Good}(r, u; f^{(0)})$ holds). If $p = r$, the conclusion $p \ne r \Rightarrow \mathrm{Good}(r, p; f^{(0)})$ is vacuous (and in fact $u = r_1$ already gives $\mathrm{Good}(r, r_1; f^{(0)})$). If $p \ne r$, set $S = \mathrm{ch}_I(p) \setminus \{u\}$ and $F = \{\mathrm{code}_{c_{f^{(0)}}, r}(p, u)\}$. Every $v \in S$ satisfies $r \prec v$, and by Proposition~\ref{prop:trunk}(4) we have
+\[
+|F| + |S| = 1 + (|\mathrm{ch}_I(p)| - 1) = |\mathrm{ch}_I(p)| \le M - 1 < M.
+\]
+Proposition~\ref{prop:subabund}(2) produces an assignment $f$ that agrees with $f^{(0)}$ outside $\bigcup_{v \in S} \{w \in W_{\mathrm{leaf}} : v \preceq w\}$ (hence throughout $\{w \in W_{\mathrm{leaf}} : u \preceq w\}$, keeping $f_{w_0} = g_{w_0}$, $\mathrm{Good}(r, u; f)$, and $\mathrm{code}_{c_f, r}(p, u) = \mathrm{code}_{c_{f^{(0)}}, r}(p, u)$ by Lemma~\ref{lem:equiv}(3), as well as at all $w \notin W_{\mathrm{leaf}}$) and makes all $v \in S$ satisfy $\mathrm{Good}(r, v; f)$ with codes $\mathrm{code}_{c_f, r}(p, v)$ pairwise distinct and not equal to $\mathrm{code}_{c_f, r}(p, u)$. Hence $f$ is leaf-injective on $I$ and satisfies $\mathrm{Good}(r, p; f)$, completing the induction. Taking $p = r_1$ (since $w_0 \ne r$ implies $r_1 \preceq w_0$) yields the desired assignment $f$ with $f_{w_0} = g_{w_0}$ and $\mathrm{Good}(r, r_1; f)$.
+Finally, let $\varphi \in \mathrm{Aut}(G)$ preserve $c_f$, with $\psi = \varphi|_I \in \mathrm{Aut}(T)$. If $\psi(r) = w \ne r$, then just as in Subcase B1 we have $w \in W_{\mathrm{leaf}}$, and picking any $\ell \in L_2$ and setting $\ell' = \varphi^{-1}(\ell) \in L_2$ yields $\{\ell, w\} \in E$ and $\ell \in \mathrm{ch}_L(w)$, forcing $w = \mathrm{par}(\ell) = w_0$. Thus $\varphi(r) = w_0$, and since $\varphi(L_2) = L_2$ (Lemma~\ref{lem:L2}(2)) and every $\ell \in L_2$ satisfies $\{\ell, r\} \in E$ and $\{\ell, w_0\} \in E$, the map $\ell \mapsto \varphi(\ell)$ bijects $\{\ell \in L_2 : c_f(\{\ell, r\}) = 1\}$ onto $\{\ell \in L_2 : c_f(\{\ell, w_0\}) = 1\}$ (for $\ell \in L_2$ with $c_f(\{\ell, r\}) = 1$, we have $c_f(\{\varphi(\ell), w_0\}) = c_f(\{\varphi(\ell), \varphi(r)\}) = 1$, and conversely via $\varphi^{-1}$). Since $c_f(\{\ell, y\}) = f_{w_0}(\ell, y) = g_{w_0}(\ell, y)$ for all $\ell \in L_2 \subseteq \mathrm{ch}_L(w_0)$ and $y \in \{r, w_0\}$, this gives $|\{\ell \in L_2 : g_{w_0}(\ell, r) = 1\}| = |\{\ell \in L_2 : g_{w_0}(\ell, w_0) = 1\}|$, contradicting~\eqref{eq:14}. Therefore $\psi(r) = r$, and Lemma~\ref{lem:L2}(3) shows that $c_f$ is distinguishing.
+\end{itemize}
+\end{proof}
+
+We now turn to the complementary regime $|I| \ge 3$ and $L_2 = \varnothing$, where no leaf attached to $W_{\mathrm{leaf}}$ is adjacent to $r$ and symmetry is broken at the Jordan center $Z(T)$.
+
+\begin{proposition}[Cases C1 and C2: $|I| \ge 3$ and $L_2 = \varnothing$]\label{prop:C}
+If $|I| \ge 3$ and $L_2 = \varnothing$, then there exists a leaf-palette assignment $f$ such that $c_f$ is distinguishing (and has blue trunk $I$).
+\end{proposition}
+
+\begin{proof}
+Because $L_2 = \varnothing$, Lemma~\ref{lem:L2}(1) ensures that no vertex $w \in W_{\mathrm{leaf}}$ has a leaf child $\ell \in \mathrm{ch}_L(w)$ adjacent to $r$; equivalently, every $\ell \in N_G(r) \cap L$ satisfies $\mathrm{par}(\ell) \notin W_{\mathrm{leaf}}$. Hence for any two assignments $f, f'$ satisfying $f_w = f^{\mathrm{base}}_w$ for all $w \notin W_{\mathrm{leaf}}$ and any $a \in I \setminus \{r\}$ such that $f_w = f'_w$ for all $w \in W_{\mathrm{leaf}}$ with $a \not\preceq w$, the second clause of Lemma~\ref{lem:equiv}(3) yields
+\begin{equation}\label{eq:15}
+\mathrm{code}_{c_f, z}(a, \mathrm{par}(a)) = \mathrm{code}_{c_{f'}, z}(a, \mathrm{par}(a)) \qquad \text{for every } z \in I.
+\end{equation}
+
+For $a \in I \setminus \{r\}$, an optional excluded neighbor $\eta \in \{\bot\} \cup I$, and an assignment $f$, let $\mathrm{Step}(a, \eta; f)$ denote the property that on the set $S(a, \eta) = \{v \in N_T(a) : v \ne \mathrm{par}(a) \text{ and } v \ne \eta\} = \mathrm{ch}_I(a) \setminus \{\eta\}$:
+
+\begin{itemize}[leftmargin=1.8em]
+\item every $v \in S(a, \eta)$ satisfies $\mathrm{Good}(a, v; f)$ and $\mathrm{code}_{c_f, a}(a, v) \ne \mathrm{code}_{c_f, a}(a, \mathrm{par}(a))$; and
+\item for all $v_1, v_2 \in S(a, \eta)$, $\mathrm{code}_{c_f, a}(a, v_1) = \mathrm{code}_{c_f, a}(a, v_2)$ implies $v_1 = v_2$.
+\end{itemize}
+
+\emph{Claim~1 (Downward-to-upward spine construction).} For every $a \in I$ and every $\eta \in \{\bot\} \cup \mathrm{ch}_I(a)$, there exists an assignment $f$ such that: (i) $f_w = f^{\mathrm{base}}_w$ for all $w \notin W_{\mathrm{leaf}}$; (ii) $f$ is leaf-injective on all of $I$; (iii) if $a \ne r$, then $\mathrm{Step}(a, \eta; f)$ holds; and (iv) for every $b \in I \setminus \{r\}$ with $b \prec a$, there exists $c \in \mathrm{ch}_I(b)$ with $c \preceq a$ and $\mathrm{Step}(b, c; f)$.
+
+\emph{Proof of Claim~1.} Induct on $\mathrm{dep}(a)$. If $\mathrm{dep}(a) = 0$, then $a = r$, and $f = f^{\mathrm{base}}$ satisfies (i)--(iv) vacuously. Suppose $\mathrm{dep}(a) = d + 1$, so $a \ne r$ and $p = \mathrm{par}(a) \in I$ satisfies $\mathrm{dep}(p) = d$ and $a \in \mathrm{ch}_I(p)$. Applying the induction hypothesis to $(p, a)$ yields an assignment $f^{(0)}$ satisfying (i)--(iv) for $(p, a)$. Every $v \in S(a, \eta) = \mathrm{ch}_I(a) \setminus \{\eta\}$ satisfies $a \prec v$, and by Proposition~\ref{prop:trunk}(4) we have $|S(a, \eta)| \le |\mathrm{ch}_I(a)| \le M - 1$, so $|\{\mathrm{code}_{c_{f^{(0)}}, a}(a, p)\}| + |S(a, \eta)| \le 1 + (M - 1) = M$. By Proposition~\ref{prop:subabund}(2) (with anchor $z = a$, parent $a$, sibling set $S(a, \eta)$, and singleton forbidden set $\{\mathrm{code}_{c_{f^{(0)}}, a}(a, p)\}$), there exists an assignment $f$ agreeing with $f^{(0)}$ outside $\bigcup_{v \in S(a, \eta)} \{w \in W_{\mathrm{leaf}} : v \preceq w\}$ (hence at all $w \notin W_{\mathrm{leaf}}$ and at all $w \in W_{\mathrm{leaf}}$ with $a \not\preceq w$) such that all $v \in S(a, \eta)$ satisfy $\mathrm{Good}(a, v; f)$ and have codes $\mathrm{code}_{c_f, a}(a, v)$ pairwise distinct and distinct from $\mathrm{code}_{c_{f^{(0)}}, a}(a, p)$. By~\eqref{eq:15}, $\mathrm{code}_{c_f, a}(a, p) = \mathrm{code}_{c_{f^{(0)}}, a}(a, p)$, giving $\mathrm{Step}(a, \eta; f)$. Properties (i) and (ii) are immediate. For (iv), let $b \in I \setminus \{r\}$ satisfy $b \prec a$, so $b \preceq p$. Set $c = a$ if $b = p$, and otherwise let $c \in \mathrm{ch}_I(b)$ with $c \preceq p \prec a$ be given by (iv) for $f^{(0)}$; in both cases $c \in \mathrm{ch}_I(b)$, $c \preceq a$, and $\mathrm{Step}(b, c; f^{(0)})$ holds. Since $f$ agrees with $f^{(0)}$ on all $w \notin W_{\mathrm{leaf}}$ and all $w \in W_{\mathrm{leaf}}$ with $a \not\preceq w$, it holds a fortiori for all $w \in W_{\mathrm{leaf}}$ with $b \not\preceq w$ (giving $\mathrm{code}_{c_f, b}(b, \mathrm{par}(b)) = \mathrm{code}_{c_{f^{(0)}}, b}(b, \mathrm{par}(b))$ by~\eqref{eq:15}) and on $\{w \in W_{\mathrm{leaf}} : v \preceq w\}$ for every $v \in S(b, c) = \mathrm{ch}_I(b) \setminus \{c\}$ (since $v$ and $c$ have equal depth $\mathrm{dep}(b) + 1$ with $v \ne c$, so no descendant of $v$ is a descendant of $c$, let alone of $a \succeq c$). Lemma~\ref{lem:equiv}(3) therefore preserves $\mathrm{Step}(b, c; f)$, proving Claim~1.
+
+\emph{Claim~2 (Global trunk stabilization from a spine).} Suppose $z \in I \setminus \{r\}$, $\eta \in \{\bot\} \cup I$, and $f$ satisfy $\mathrm{Step}(z, \eta; f)$ and property (iv) of Claim~1 for $a = z$. Let $\varphi \in \mathrm{Aut}(G)$ preserve $c_f$ with restriction $\psi \in \mathrm{Aut}(T)$. If $\psi(z) = z$, and if (when $\eta \in I$) $\psi(x) = x$ for every $x \in I$ with $\eta \preceq x$, then $\psi(x) = x$ for every $x \in I$.
+
+\emph{Proof of Claim~2.} First note the one-step descent rule: whenever $a \in I \setminus \{r\}$ and $\xi \in \{\bot\} \cup I$ satisfy $\mathrm{Step}(a, \xi; f)$, $\psi(a) = a$, and (if $\xi \in I$) $\psi(\xi) = \xi$, we have $\psi(\mathrm{par}(a)) = \mathrm{par}(a)$ and $\psi(x) = x$ for all $v \in S(a, \xi)$ and $x \in I$ with $v \preceq x$. Indeed, $\psi$ permutes $N_T(a) \setminus \{\xi\}$ and satisfies $\mathrm{code}_{c_f, a}(a, \psi(u)) = \mathrm{code}_{c_f, a}(a, u)$ for every $u \in I$ by Lemma~\ref{lem:equiv}(1) (since $\psi(a) = a$). Because $\mathrm{par}(a) \in N_T(a)$ and $\psi(\mathrm{par}(a)) \ne \xi$, if $\psi(\mathrm{par}(a)) \ne \mathrm{par}(a)$ then $\psi(\mathrm{par}(a)) \in S(a, \xi)$ would have the same code as $\mathrm{par}(a)$, contradicting the first clause of $\mathrm{Step}(a, \xi; f)$. Thus $\psi(\mathrm{par}(a)) = \mathrm{par}(a)$. Consequently $\psi$ permutes $S(a, \xi)$, so for each $v \in S(a, \xi)$ the second clause of $\mathrm{Step}(a, \xi; f)$ gives $\psi(v) = v$, and Lemma~\ref{lem:stab} (with $\psi(a) = a$, $\psi(v) = v$, $\psi(\mathrm{par}(v)) = \psi(a) = a$) yields $\psi(x) = x$ for all $x \succeq v$.
+
+Applying this one-step rule by induction on $k \ge \mathrm{dep}(z) - \mathrm{dep}(b)$ shows that $\psi(b) = b$ for every $b \in I$ with $b \preceq z$: at $b = z$ this is given, and for $b \prec z$ with $\mathrm{dep}(z) - \mathrm{dep}(b) \le k + 1$, let $c \in \mathrm{ch}_I(b)$ satisfy $c \preceq z$ (so $\mathrm{par}(c) = b$ and $\psi(c) = c$ by induction). If $c = z$, applying the rule to $(z, \eta)$ gives $\psi(b) = \psi(\mathrm{par}(z)) = \mathrm{par}(z) = b$; if $c \prec z$, property (iv) yields $e \in \mathrm{ch}_I(c)$ with $e \preceq z$ and $\mathrm{Step}(c, e; f)$, the induction hypothesis gives $\psi(e) = e$ (as $\mathrm{dep}(z) - \mathrm{dep}(e) \le k$), and the rule applied to $(c, e)$ gives $\psi(b) = \psi(\mathrm{par}(c)) = \mathrm{par}(c) = b$.
+
+Now take any $x \in I$, and let $b \in I$ maximize $\mathrm{dep}(b)$ subject to $b \preceq z$ and $b \preceq x$ (well defined since $r$ satisfies both). Then $\psi(b) = b$. If $b = x$, then $\psi(x) = x$. Suppose $b \prec x$. Note that $b \ne r$, because $z \ne r$ and $x \ne r$ both imply $r_1 \preceq z$ and $r_1 \preceq x$ with $\mathrm{dep}(r_1) = 1 > 0 = \mathrm{dep}(r)$. Let $v \in \mathrm{ch}_I(b)$ be the unique child of $b$ with $v \preceq x$. If $b = z$, then either $v = \eta$ (whence $\psi(x) = x$ by hypothesis on $\eta$) or $v \in S(z, \eta)$ (whence the one-step rule at $(z, \eta)$ gives $\psi(x) = x$). If $b \prec z$, let $c \in \mathrm{ch}_I(b)$ satisfy $c \preceq z$ and $\mathrm{Step}(b, c; f)$; by maximality of $\mathrm{dep}(b)$ we have $v \ne c$, so $v \in S(b, c)$, while $\psi(b) = b$ and $\psi(c) = c$ (as $c \preceq z$), and the one-step rule at $(b, c)$ yields $\psi(x) = x$. This proves Claim~2.
+
+We now apply Proposition~\ref{prop:center} to $T$. Since $|I| \ge 3$ and $\deg_T(r) = 1$ (Proposition~\ref{prop:trunk}(6)), Proposition~\ref{prop:center}(2) ensures $r \notin Z(T)$, and Proposition~\ref{prop:center}(1) splits into two cases.
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Case~C1 ($Z(T) = \{z\}$ for a single $z \in I$).} We have $z \ne r$. Let $f$ be the assignment produced by Claim~1 for $(z, \bot)$. For any $c_f$-preserving $\varphi \in \mathrm{Aut}(G)$ with restriction $\psi \in \mathrm{Aut}(T)$, Lemma~\ref{lem:tree-basic}(1) gives $\psi(z) \in Z(T) = \{z\}$, so $\psi(z) = z$. Claim~2 gives $\psi(x) = x$ for all $x \in I$, and Proposition~\ref{prop:trunk}(7) (with Claim~1(ii)) concludes that $c_f$ is distinguishing.
+\item \emph{Case~C2 ($Z(T) = \{z_1, z_2\}$ with $\{z_1, z_2\} \in E_T$).} By definition of $E_T$, one of $z_1, z_2$ is the parent of the other; relabelling if needed, write $Z(T) = \{a, b\}$ with $b \in \mathrm{ch}_I(a)$, and note that $a \ne r$ and $b \ne r$ since $r \notin Z(T)$, with $a \prec b$ and $\mathrm{par}(b) = a$. First apply Claim~1 to $(a, b)$ to obtain an assignment $f^{(0)}$ satisfying (i)--(iv) for $(a, b)$. Define the single forbidden code $\gamma_{\mathrm{swap}} = \mathrm{code}_{c_{f^{(0)}}, b}(b, a)$. Since $a \prec b$ and $|\{\gamma_{\mathrm{swap}}\}| + |\{b\}| = 2 \le 4 \le M$, Proposition~\ref{prop:subabund}(2) (with anchor $a$, parent $a$, singleton sibling set $\{b\}$, and forbidden set $\{\gamma_{\mathrm{swap}}\}$) yields an assignment $f$ agreeing with $f^{(0)}$ outside $\{w \in W_{\mathrm{leaf}} : b \preceq w\}$ such that $\mathrm{Good}(a, b; f)$ holds and
+\begin{equation}\label{eq:16}
+\mathrm{code}_{c_f, a}(a, b) \ne \gamma_{\mathrm{swap}}.
+\end{equation}
+Since $f$ agrees with $f^{(0)}$ at all $w \notin W_{\mathrm{leaf}}$ and all $w \in W_{\mathrm{leaf}}$ with $b \not\preceq w$, identity~\eqref{eq:15} (applied at $b$ with $\mathrm{par}(b) = a$) yields $\mathrm{code}_{c_f, b}(b, a) = \mathrm{code}_{c_{f^{(0)}}, b}(b, a) = \gamma_{\mathrm{swap}}$; by the same argument as in Claim~1, $\mathrm{Step}(a, b; f)$ and property (iv) for all $u \in I \setminus \{r\}$ with $u \prec a$ remain valid for $f$, and $f$ is leaf-injective on all of $I$. Now let $\varphi \in \mathrm{Aut}(G)$ preserve $c_f$, with $\psi \in \mathrm{Aut}(T)$. By Lemma~\ref{lem:tree-basic}(1), $\psi$ permutes $Z(T) = \{a, b\}$. Were $\psi(a) = b$, injectivity of $\psi$ would force $\psi(b) = a$, and Lemma~\ref{lem:equiv}(1) would give
+\[
+\mathrm{code}_{c_f, a}(a, b) = \mathrm{code}_{c_f, \psi(a)}(\psi(a), \psi(b)) = \mathrm{code}_{c_f, b}(b, a) = \gamma_{\mathrm{swap}},
+\]
+contradicting~\eqref{eq:16}. Hence $\psi(a) = a$ and $\psi(b) = b$. By Lemma~\ref{lem:stab} (with anchor $a$ and root $b$, using $\mathrm{Good}(a, b; f)$ and $\mathrm{par}(b) = a$), $\psi(x) = x$ for every $x \in I$ with $b \preceq x$. Claim~2 applied to $(a, b)$ then yields $\psi(x) = x$ for all $x \in I$, and Proposition~\ref{prop:trunk}(7) shows that $c_f$ is distinguishing.
+\end{itemize}
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Summary of the five exhaustive regimes in the proof of Theorem~\ref{thm:trunk} ($M = m^\delta \ge 4$).}\label{tab:2}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{llll}
+\hline
+Case & Defining condition & Symmetry-breaking locus & Palette budget \\
+\hline
+A & $|I| = 2$ (so $\delta = 2$) & Colour-$1$ bias on $I = \{r, r_1\}$ & $1 \le |L| \le M - 1$ \\
+B1 & $|I| \ge 3$, $L_2 \ne \varnothing$, $|W_2| \ge 2$ & Disjointness of $\mathrm{ch}_L(w)$, $w \in W_2$ & $|\mathrm{ch}_I(u)| \le M - 1$ \\
+B2 & $|I| \ge 3$, $L_2 \ne \varnothing$, $W_2 = \{w_0\}$ & Colour-$1$ bias on $\mathrm{grp}(U) \subseteq L_2$ & $|\mathrm{grp}(U)| \le M - 1 < m^{|U|}$ \\
+C1 & $|I| \ge 3$, $L_2 = \varnothing$, $Z(T) = \{z\}$ & Upward-code avoidance on $r_1 \to z$ & $|\mathrm{ch}_I(u)| + 1 \le M$ \\
+C2 & $|I| \ge 3$, $L_2 = \varnothing$, $Z(T) = \{a, b\}$ & Avoidance $\mathrm{code}_{c_f, a}(a, b) \ne \gamma_{\mathrm{swap}}$ & $1 + 1 = 2 \le M$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:trunk}]
+Let $G = (V, E)$ be a finite connected simple graph with $\delta = \delta(G) \ge 2$, and let $m \ge 2$ satisfy $\Delta(G) \le m^\delta = M$. By Proposition~\ref{prop:trunk}(2), $|I| \ge \delta \ge 2$. If $|I| = 2$ or $L_2 \ne \varnothing$, Proposition~\ref{prop:AB} produces a leaf-palette assignment $f$ such that $c_f$ is distinguishing; otherwise $|I| \ge 3$ and $L_2 = \varnothing$, and Proposition~\ref{prop:C} produces such an $f$ (as summarized across all five regimes in Table~\ref{tab:2}). In every case Proposition~\ref{prop:trunk}(7) guarantees that $c_f$ has blue trunk $I$ (and assigning colour $0$ to all non-edges extends $c_f$ trivially to unordered vertex pairs when desired).
+\end{proof}
+
+\section{Deduction of Theorems~\ref{thm:conn} and~\ref{thm:biconn} and Corollary~\ref{cor:spec}}\label{sec:ded}
+
+\begin{lemma}[Ceiling bound and minimum degree of biconnected graphs]\label{lem:ceil}\leavevmode
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+\item For all integers $\delta$ and $\Delta$ with $2 \le \delta \le \Delta$, the integer $m = \lceil \Delta^{1/\delta} \rceil$ satisfies $m \ge 2$ and $\Delta \le m^\delta$.
+\item Every finite biconnected simple graph $G = (V, E)$ satisfies $\delta(G) \ge 2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Since $\Delta \ge \delta \ge 2 > 1$ and $1/\delta > 0$, strict monotonicity of real powers gives $\Delta^{1/\delta} > 1^{1/\delta} = 1$. Hence the integer $m = \lceil \Delta^{1/\delta} \rceil$ satisfies $m > 1$, so $m \ge 2$. Furthermore, $0 < \Delta^{1/\delta} \le m$, and raising both sides to the positive integer power $\delta$ yields $\Delta = (\Delta^{1/\delta})^\delta \le m^\delta$.
+
+(2) Let $G = (V, E)$ be biconnected, so $|V| \ge 3$, $G$ is connected, and $G - u$ is connected for every $u \in V$. Take any $v \in V$. Since $|V| \ge 3$ and $G$ is connected, choosing $x \in V \setminus \{v\}$ and inspecting the first edge of a walk from $v$ to $x$ shows $\deg_G(v) \ge 1$. Suppose for contradiction that $\deg_G(v) = 1$, and let $u$ be the unique neighbor of $v$ in $G$. Because $|V| \ge 3$ while $|\{u, v\}| = 2$, there exists $w \in V \setminus \{u, v\}$. Since $G - u$ is connected and $v, w \in V \setminus \{u\}$, there exists a walk from $v$ to $w$ in $G - u$; since $v \ne w$, its first step goes from $v$ to some $z \in V \setminus \{u\}$ with $\{v, z\} \in E$, contradicting uniqueness of $u$. Thus $\deg_G(v) \ge 2$ for every $v \in V$, so $\delta(G) \ge 2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:conn}]
+Let $G = (V, E)$ be a finite connected simple graph with $\delta = \delta(G) \ge 2$ and $\Delta = \Delta(G)$. Since $G$ is connected, $V$ is nonempty and therefore $\delta \le \Delta$. Setting $m = \lceil \Delta^{1/\delta} \rceil$, Lemma~\ref{lem:ceil}(1) gives $m \ge 2$ and $\Delta \le m^\delta$. By Theorem~\ref{thm:trunk}, $G$ admits a distinguishing edge-colouring with $m + 1 = 1 + \lceil \Delta^{1/\delta} \rceil$ colours.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:biconn}]
+If $G$ is a finite biconnected simple graph, then $G$ is connected and satisfies $\delta(G) \ge 2$ by Lemma~\ref{lem:ceil}(2), so Theorem~\ref{thm:conn} applies directly.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:spec}]
+(1) Apply Theorem~\ref{thm:trunk} with $m = 2$, giving a distinguishing edge-colouring with $2 + 1 = 3$ colours.
+
+(2) Suppose $G$ is connected and $d$-regular with $d \ge 2$. Then $\delta(G) = \Delta(G) = d \ge 2$. Since $n < 2^n$ for every $n \in \mathbb{N}$ (by immediate induction: $0 < 1$, and $n + 1 \le 2^n + 2^n = 2^{n + 1}$), we have $\Delta(G) = d \le 2^d = 2^{\delta(G)}$, and part (1) yields a distinguishing $3$-edge-colouring.
+
+(3) Suppose $G$ is connected with $\delta = \delta(G) \ge 2$ and $\Delta = \Delta(G) \ge \delta \ge 2$. Since $\Delta \ge 1$ and $1/\delta \le 1/2$, monotonicity of $\Delta^t$ in $t$ gives $\Delta^{1/\delta} \le \Delta^{1/2} = \sqrt{\Delta}$, and hence $1 + \lceil \Delta^{1/\delta} \rceil \le 1 + \lceil \sqrt{\Delta} \rceil$. Composing the distinguishing colouring of Theorem~\ref{thm:conn} with the canonical inclusion $\{0, \ldots, \lceil \Delta^{1/\delta} \rceil\} \hookrightarrow \{0, \ldots, \lceil \sqrt{\Delta} \rceil\}$ produces a distinguishing $(1 + \lceil \sqrt{\Delta} \rceil)$-edge-colouring of $G$.
+\end{proof}
+
+\section{Sharpness Across the Complete-Bipartite Window}\label{sec:sharp}
+
+We now give a self-contained elementary proof of Theorem~\ref{thm:sharp} (cf.~\cite{FI08,IJK08,LPS20}). Realize $K_{d, q}$ on the disjoint union $V = A \sqcup B$ with $A = \{0, 1, \ldots, d - 1\}$ and $B = \{0, 1, \ldots, q - 1\}$, where the edges are precisely the pairs $\{i, j\}$ with $i \in A$ and $j \in B$.
+
+\begin{lemma}[Exponential gap inequalities]\label{lem:expgap}
+For all integers $d \ge 2$, $m \ge 2$, and $k \ge 0$ satisfying $m^k < d$, one has
+\begin{equation}\label{eq:17}
+d + k < m^d \qquad \text{and} \qquad (m - 1)^d + k < m^d.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+First, $n < m^n$ for all $n \in \mathbb{N}$ (at $n = 0$, $0 < 1$; if $n < m^n$, then $n + 1 \le 2 m^n \le m \cdot m^n = m^{n + 1}$ since $m \ge 2$). In particular, $k < m^k < d$.
+
+Next we prove $(m - 1)^n + n < m^n$ for every integer $n \ge 2$ by induction on $n$. At $n = 2$, writing $t = m - 1 \ge 1$ gives $m^2 = (t + 1)^2 = t^2 + 2t + 1 > t^2 + 2$ since $2t + 1 \ge 3 > 2$. For the induction step from $n \ge 2$ to $n + 1$, combining $(m - 1)^{n + 1} + (m - 1)^n = m(m - 1)^n$, $(m - 1)^n \ge 1$, and $m \cdot n \ge 2n \ge n + 2$ with the induction hypothesis $m((m - 1)^n + n) < m^{n + 1}$ gives
+\[
+(m - 1)^{n + 1} + (n + 1) \le (m - 1)^{n + 1} + (m - 1)^n + m \cdot n = m\bigl((m - 1)^n + n\bigr) < m^{n + 1}.
+\]
+
+Setting $n = d$ yields $(m - 1)^d + d < m^d$, and since $k < d$ this gives $(m - 1)^d + k < m^d$.
+
+For $d + k < m^d$: if $k = 0$, then $d < (m - 1)^d + d < m^d$ since $(m - 1)^d \ge 1$. If $k \ge 1$, then $d > m^k \ge m \ge 2$, so $d \ge 3$. By induction on $n \ge 3$, one has $2n \le m^n$: at $n = 3$, $2 \cdot 3 = 6 < 8 = 2^3 \le m^3$, and if $2n \le m^n$ for $n \ge 3$, then $2(n + 1) \le 2(2n) \le m \cdot m^n = m^{n + 1}$. Setting $n = d$ and using $k < d$ gives $d + k < 2d \le m^d$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sharp}]
+Let $d \ge 2$, $m \ge 2$, $k \ge 0$, and $q$ satisfy $m^k < d$ and $m^d - k \le q \le m^d$, and set $G = K_{d, q}$ on $V = A \sqcup B$. By Lemma~\ref{lem:expgap}, $d < m^d - k \le q$ (so in particular $q \ge 3$ and $|V| = d + q \ge 5$) and $(m - 1)^d < m^d - k \le q$.
+
+\emph{Degrees and biconnectivity.} Every vertex $i \in A$ has neighborhood $B$ of cardinality $q$, and every vertex $j \in B$ has neighborhood $A$ of cardinality $d$. Since $A$ and $B$ are nonempty and $d < q$, we have $\delta(G) = d$ and $\Delta(G) = q$. Any two vertices in $B$ are joined by a path of length $2$ through $0 \in A$, and every $i \in A$ is adjacent to $0 \in B$, so $G$ is connected. Given any $v \in V$, because $|A| = d \ge 2$ and $|B| = q \ge 3$, we may still pick $i_* \in A \setminus \{v\}$ and $j_* \in B \setminus \{v\}$; in $G - v$, the edge $\{i_*, j_*\}$ is present, every $i \in A \setminus \{v\}$ is adjacent to $j_*$, and every $j \in B \setminus \{v\}$ is adjacent to $i_*$, so $G - v$ is connected. Hence $G$ is biconnected.
+
+\emph{Evaluation of the ceiling bound.} Since $(m - 1)^d < q \le m^d$ and $1/d > 0$, taking real $d$-th roots gives
+\[
+m - 1 = \bigl((m - 1)^d\bigr)^{1/d} < q^{1/d} \le (m^d)^{1/d} = m.
+\]
+
+Because $m - 1$ and $m$ are consecutive integers, $\lceil q^{1/d} \rceil = m$, and therefore $1 + \lceil \Delta(G)^{1/\delta(G)} \rceil = m + 1$.
+
+\emph{Upper bound.} By Theorem~\ref{thm:biconn} (or directly by Theorem~\ref{thm:trunk} since $q \le m^d$), $G$ admits a distinguishing $(m + 1)$-edge-colouring.
+
+\emph{Lower bound.} Let $c : E \to \{0, 1, \ldots, m - 1\}$ be any $m$-edge-colouring of $G$; we construct a non-identity $c$-preserving automorphism $\varphi \in \mathrm{Aut}(G)$. Note that for any permutations $\sigma \in \mathrm{Sym}(A)$ and $\tau \in \mathrm{Sym}(B)$, the disjoint-union map $\varphi_{\sigma, \tau} = \sigma \sqcup \tau$ belongs to $\mathrm{Aut}(G)$, and preserves $c$ whenever $c(\{\sigma(i), \tau(j)\}) = c(\{i, j\})$ for all $i \in A$ and $j \in B$. Associate to each $j \in B$ its colour signature $s_j \in \Omega = \{0, \ldots, m - 1\}^A$ defined by $s_j(i) = c(\{i, j\})$.
+
+\begin{itemize}[leftmargin=1.8em]
+\item \emph{Case~1: The map $j \mapsto s_j$ is not injective.} Choose distinct $j_1, j_2 \in B$ with $s_{j_1} = s_{j_2}$, and let $\tau \in \mathrm{Sym}(B)$ be the transposition swapping $j_1$ and $j_2$. Then $\varphi_{\mathrm{id}_A, \tau}$ preserves $c$ (since $s_{\tau(j)} = s_j$ for all $j \in B$) and satisfies $\varphi_{\mathrm{id}_A, \tau}(j_1) = j_2 \ne j_1$, so $c$ is not distinguishing.
+\item \emph{Case~2: The map $j \mapsto s_j$ is injective.} Let $S = \{s_j : j \in B\} \subseteq \Omega$ be its image, and let $R = \Omega \setminus S$ be the set of \emph{omitted} signatures. Since $|S| = |B| = q \ge m^d - k$ and $|\Omega| = m^d$, we have
+\[
+|R| = m^d - q \le k.
+\]
+Assign to each $i \in A$ its restriction profile $r_i : R \to \{0, \ldots, m - 1\}$ given by $r_i(h) = h(i)$. The number of possible maps $R \to \{0, \ldots, m - 1\}$ is $m^{|R|} \le m^k < d = |A|$. By the pigeonhole principle, there exist distinct $i_1, i_2 \in A$ with $r_{i_1} = r_{i_2}$, that is,
+\begin{equation}\label{eq:18}
+h(i_1) = h(i_2) \qquad \text{for every } h \in R.
+\end{equation}
+Let $\sigma \in \mathrm{Sym}(A)$ be the transposition swapping $i_1$ and $i_2$. Then the coordinate-permutation involution $h \mapsto h \circ \sigma$ on $\Omega$ fixes every element of $R$ pointwise by~\eqref{eq:18}, and therefore maps $S = \Omega \setminus R$ onto $S$: if $s_j \circ \sigma$ lay in $R$, then~\eqref{eq:18} would give $(s_j \circ \sigma)(i_1) = (s_j \circ \sigma)(i_2)$, so $s_j = (s_j \circ \sigma) \circ \sigma = s_j \circ \sigma \in R$, contradicting $s_j \in S$. Because $j \mapsto s_j$ is a bijection from $B$ onto $S$, there is a unique map $\tau : B \to B$ satisfying $s_{\tau(j)} = s_j \circ \sigma$ for all $j \in B$; since $\sigma^2 = \mathrm{id}_A$, we have $s_{\tau(\tau(j))} = s_j \circ \sigma^2 = s_j$ and hence $\tau^2 = \mathrm{id}_B$ by injectivity of $j \mapsto s_j$, so $\tau \in \mathrm{Sym}(B)$. For every $i \in A$ and $j \in B$,
+\[
+c(\{\sigma(i), \tau(j)\}) = s_{\tau(j)}(\sigma(i)) = s_j(\sigma(\sigma(i))) = s_j(i) = c(\{i, j\}),
+\]
+so $\varphi_{\sigma, \tau}$ preserves $c$, while $\varphi_{\sigma, \tau}(i_1) = i_2 \ne i_1$. Again $c$ is not distinguishing.
+\end{itemize}
+
+Thus no distinguishing $m$-edge-colouring of $K_{d, q}$ exists, completing the proof.
+\end{proof}
+
+\section{Formal Verification and Declaration Index}\label{sec:index}
+
+Every definition, auxiliary lemma, proposition, theorem, and corollary in Sections~\ref{sec:intro}--\ref{sec:sharp} has been completely formalized and mechanically verified from first principles in the accompanying module \texttt{Mathoverflow313558.lean}, with no unproved assumptions and no extra axioms beyond standard classical foundations (propositional extensionality, classical choice, and quotient soundness). In the formalization, edge-colourings are represented as total maps on unordered vertex pairs (restricted to the edge set of $G$ by \texttt{IsDistinguishing}, matching the graph-theoretic definition identically), the intrinsic tree codes are constructed without nested inductive types via the finite-depth hierarchy $\mathcal{C}_n$ and its injective lift $\iota_n$ as in~\eqref{eq:11}, and all five regimes of Section~\ref{sec:proof} together with the complete-bipartite sharpness window of Section~\ref{sec:sharp} are verified without external dependencies beyond basic finite-graph and real-power preliminaries. Table~\ref{tab:3} records the exact correspondence between the definitions and main results of this paper and the eleven public declarations in \texttt{Mathoverflow313558.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Correspondence between definitions and main results of this paper and public declarations in \texttt{Mathoverflow313558.lean}.}\label{tab:3}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{lll}
+\hline
+Paper item & Public declaration & Line anchor \\
+\hline
+Biconnected graph (Sec.~\ref{subsec:main}) & \texttt{IsBiconnected} & \leandecl{45} \\
+Distinguishing colouring (Sec.~\ref{subsec:hist}) & \texttt{IsDistinguishing} & \leandecl{50} \\
+Colour subgraph $G_{c, a}$ (Sec.~\ref{subsec:main}) & \texttt{colorSubgraph} & \leandecl{54} \\
+Blue-trunk property (Sec.~\ref{subsec:main}) & \texttt{HasBlueTrunk} & \leandecl{63} \\
+Theorem~\ref{thm:trunk} (blue trunk) & \texttt{exists\_distinguishing\_of\_maxDegree\_le\_pow} & \leandecl{1666} \\
+Theorem~\ref{thm:conn} (connected $\delta \ge 2$) & \texttt{connected\_distinguishing\_le\_one\_add\_ceil\_rpow} & \leandecl{4350} \\
+Theorem~\ref{thm:biconn} (biconnected \cite{IKP18,LSB18}) & \texttt{mathoverflow\_313558} & \leandecl{4394} \\
+Corollary~\ref{cor:spec}(1) ($\Delta \le 2^\delta$) & \texttt{exponential\_gap\_distinguishing\_le\_three} & \leandecl{4406} \\
+Corollary~\ref{cor:spec}(2) (regular $d \ge 2$) & \texttt{regular\_distinguishing\_le\_three} & \leandecl{4417} \\
+Corollary~\ref{cor:spec}(3) (pendant-free) & \texttt{pendantFree\_distinguishing\_le\_one\_add\_ceil\_sqrt} & \leandecl{4432} \\
+Theorem~\ref{thm:sharp} ($K_{d, q}$ sharpness) & \texttt{completeBipartite\_sharp\_window} & \leandecl{4560} \\
+\hline
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{AC96}
+M.~O.~Albertson and K.~L.~Collins, \emph{Symmetry breaking in graphs}, Electron.\ J.\ Combin.\ 3 (1996), no.~1, Research Paper R18. \url{https://doi.org/10.37236/1242}
+
+\bibitem{AS17}
+S.~Alikhani and S.~Soltani, \emph{Relationship between the distinguishing index, minimum degree and maximum degree of graphs}, preprint, 2017, arXiv:1705.05758. \url{https://arxiv.org/abs/1705.05758}
+
+\bibitem{FI08}
+M.~J.~Fisher and G.~Isaak, \emph{Distinguishing colorings of Cartesian products of complete graphs}, Discrete Math.\ 308 (2008), no.~11, 2240--2246. \url{https://doi.org/10.1016/j.disc.2007.04.070}
+
+\bibitem{GK22}
+M.~Grech and A.~Kisielewicz, \emph{Asymmetric edge-colorings of graphs with three colors}, European J.\ Combin.\ 106 (2022), Article 103526. \url{https://doi.org/10.1016/j.ejc.2022.103526}
+
+\bibitem{IJK08}
+W.~Imrich, J.~Jerebic, and S.~Klav\v{z}ar, \emph{The distinguishing number of Cartesian products of complete graphs}, European J.\ Combin.\ 29 (2008), no.~4, 922--929. \url{https://doi.org/10.1016/j.ejc.2007.11.018}
+
+\bibitem{IKP18}
+W.~Imrich, R.~Kalinowski, and M.~Pil\'sniak, Problem posed 7~April 2018, in \emph{The Lviv Scottish Book}, Vol.~1, p.~21, 2018. \url{https://www.math.lviv.ua/szkocka/viewpage.php?vol=1&page=21}
+
+\bibitem{IKPW20}
+W.~Imrich, R.~Kalinowski, M.~Pil\'sniak, and M.~Wo\'zniak, \emph{The distinguishing index of connected graphs without pendant edges}, Ars Math.\ Contemp.\ 18 (2020), no.~1, 117--126. \url{https://doi.org/10.26493/1855-3974.1852.4f7}
+
+\bibitem{KP15}
+R.~Kalinowski and M.~Pil\'sniak, \emph{Distinguishing graphs by edge-colourings}, European J.\ Combin.\ 45 (2015), 124--131. \url{https://doi.org/10.1016/j.ejc.2014.11.003}
+
+\bibitem{LPS20}
+F.~Lehner, M.~Pil\'sniak, and M.~Stawiski, \emph{A bound for the distinguishing index of regular graphs}, European J.\ Combin.\ 89 (2020), Article 103145. \url{https://doi.org/10.1016/j.ejc.2020.103145}
+
+\bibitem{LPS22}
+F.~Lehner, M.~Pil\'sniak, and M.~Stawiski, \emph{Corrigendum to ``A bound for the distinguishing index of regular graphs'' [European J.\ Combin.\ 89 (2020) 103145]}, European J.\ Combin.\ 101 (2022), Article 103489. \url{https://doi.org/10.1016/j.ejc.2021.103489}
+
+\bibitem{LSB18}
+Lviv Scottish Book, \emph{Minimal number of colours in distinguishing colouring of biconnected graphs}, MathOverflow question 313558, posted 23~October 2018, edited 28~October 2018. \url{https://mathoverflow.net/questions/313558}
+
+\bibitem{Pil17}
+M.~Pil\'sniak, \emph{Improving upper bounds for the distinguishing index}, Ars Math.\ Contemp.\ 13 (2017), no.~2, 259--274. \url{https://doi.org/10.26493/1855-3974.981.ff0}
+
+\end{thebibliography}
+
+\end{document}

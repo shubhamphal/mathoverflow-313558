@@ -1,0 +1,259 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-313558"
+  description: >-
+    Lean 4 formalization proving the sharp distinguishing index bound
+    D'(G) <= 1 + ceil(Delta^(1 / delta)) for every finite connected simple graph G with minimum
+    degree delta >= 2 and maximum degree Delta, resolving MathOverflow question 313558 on finite
+    biconnected graphs (posed by Wilfried Imrich, Rafal Kalinowski, and Monika Pilsniak in The
+    Lviv Scottish Book) and the finite connected case of the Pilsniak-Wozniak conjecture, together
+    with consequences for exponential-gap, regular, and pendant-free graphs and a self-contained
+    complete-bipartite sharpness window.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C05"
+    - "05C15"
+    - "05C25"
+    - "05E18"
+
+sources:
+  - id: "proof-paper"
+    type: "original-proof"
+    title: >-
+      A Sharp Degree Bound for the Distinguishing Index of Finite Connected and Biconnected Graphs
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    year: 2026
+    relationship: "other"
+    author_endorsement: "participated"
+    notes: >-
+      Complete proof and exposition included in paper/mathoverflow_313558.tex and
+      paper/mathoverflow_313558.pdf.
+  - id: "mo-313558"
+    type: "forum"
+    title: "Minimal number of colours in distinguishing colouring of biconnected graphs"
+    authors:
+      - "Lviv Scottish Book"
+    year: 2018
+    url: "https://mathoverflow.net/questions/313558"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      MathOverflow question 313558 (posted October 23, 2018; edited October 28, 2018), asking
+      whether every finite biconnected graph G with minimum degree delta and maximum degree Delta
+      admits a distinguishing edge-colouring with 1 + ceil(Delta^(1 / delta)) colours.
+  - id: "lviv-scottish-book-2018"
+    type: "other"
+    title: "The Lviv Scottish Book, Vol. 1, p. 21 (problem posed 7 April 2018)"
+    authors:
+      - "Wilfried Imrich"
+      - "Rafal Kalinowski"
+      - "Monika Pilsniak"
+    year: 2018
+    url: "https://www.math.lviv.ua/szkocka/viewpage.php?vol=1&page=21"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      Original inscription of the biconnected distinguishing index bound
+      D'(G) <= 1 + ceil(Delta^(1 / delta)) on page 21 of Volume 1 of The Lviv Scottish Book.
+  - id: "imrich-kalinowski-pilsniak-wozniak-2020"
+    type: "journal-article"
+    title: "The distinguishing index of connected graphs without pendant edges"
+    authors:
+      - "Wilfried Imrich"
+      - "Rafal Kalinowski"
+      - "Monika Pilsniak"
+      - "Mariusz Wozniak"
+    year: 2020
+    url: "https://doi.org/10.26493/1855-3974.1852.4f7"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      Ars Math. Contemp. 18 (2020), no. 1, 117-126: proves D'(G) <= 1 + ceil(sqrt(Delta)) for
+      connected graphs without pendant edges (Theorem 1.5, p. 118), states the general bound
+      D'(G) <= 1 + ceil(Delta^(1 / delta)) for connected graphs with delta >= 2 as Conjecture 1.6
+      (first part, p. 119, attributed to Pilsniak and Wozniak), and notes in Footnote 1 that the
+      2017 preprint arXiv:1705.05758 contained an unfixable flaw.
+  - id: "lehner-pilsniak-stawiski-2020"
+    type: "journal-article"
+    title: "A bound for the distinguishing index of regular graphs"
+    authors:
+      - "Florian Lehner"
+      - "Monika Pilsniak"
+      - "Marcin Stawiski"
+    year: 2020
+    url: "https://doi.org/10.1016/j.ejc.2020.103145"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      European J. Combin. 89 (2020), Article 103145 (with Corrigendum in European J. Combin. 101
+      (2022), Article 103489): proves D'(G) <= 3 for connected regular graphs other than K_2,
+      restates D'(G) <= 1 + ceil(Delta^(1 / delta)) in Section 1, and highlights the sub-power
+      complete-bipartite equality examples K_{d, m^d - k} derived from Fisher-Isaak (2008) and
+      Imrich-Jerebic-Klavzar (2008).
+  - id: "grech-kisielewicz-2022"
+    type: "journal-article"
+    title: "Asymmetric edge-colorings of graphs with three colors"
+    authors:
+      - "Mariusz Grech"
+      - "Andrzej Kisielewicz"
+    year: 2022
+    url: "https://doi.org/10.1016/j.ejc.2022.103526"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    notes: >-
+      European J. Combin. 106 (2022), Article 103526: proves D'(G) <= 3 for finite connected graphs
+      of order at least 6 with 2 <= delta and Delta <= 2 * delta, extended here exponentially to
+      the sharp regime Delta <= 2^delta for all finite connected graphs with delta >= 2.
+
+status:
+  scope: >-
+    Complete axiom-free proof of the blue-trunk distinguishing colouring theorem (every finite
+    connected simple graph with delta >= 2 and Delta <= m^delta for m >= 2 admits a distinguishing
+    (m + 1)-edge-colouring whose top-colour edges form a spanning tree on a vertex set I with
+    nonempty independent complement), the sharp bound D'(G) <= 1 + ceil(Delta^(1 / delta)) for all
+    finite connected simple graphs with delta >= 2 and hence all finite biconnected simple graphs
+    (resolving MathOverflow question 313558), the sharp exponential three-colour theorem
+    (delta >= 2 and Delta <= 2^delta imply D'(G) <= 3), the finite regular three-colour bound
+    (d >= 2), the finite pendant-free bound 1 + ceil(sqrt(Delta)), and the complete-bipartite
+    sharpness window D'(K_{d, q}) = m + 1 for d >= 2, m >= 2, m^k < d, and m^d - k <= q <= m^d
+    (cf. Fisher-Isaak 2008, Imrich-Jerebic-Klavzar 2008, and Lehner-Pilsniak-Stawiski 2020). The
+    corresponding bound for infinite connected graphs of finite maximum degree, the full
+    classification of equality cases, and the two-colour conjecture for finite connected d-regular
+    graphs (d >= 3, |V| >= 7) remain open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization,
+        independent kernel and comparator verification, and companion AMS LaTeX paper authoring.
+      cost:
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: >-
+        Problem sourced from MathOverflow question 313558 (Lviv Scottish Book; problem of Wilfried
+        Imrich, Rafal Kalinowski, and Monika Pilsniak); formalized from first principles without
+        sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited
+        independently.
+  spend_usd: "not tracked"
+  notes: >-
+    Human author directed problem selection, prior-art verification, and submission review; Gemini
+    agents developed the proofs and Lean 4 formalization in Mathoverflow313558.lean and prepared
+    paper/mathoverflow_313558.tex.
+
+fidelity:
+  divergences: >-
+    None: finite simple graphs are formalized via Mathlib's SimpleGraph V on a Fintype V,
+    biconnectedness IsBiconnected requires Fintype.card V >= 3, G.Connected, and connectedness of
+    every single-vertex deletion G.induce {w : V | w != v}, edge-colourings c : Sym2 V -> Fin k are
+    restricted by IsDistinguishing to e in G.edgeSet under graph automorphisms
+    phi : SimpleGraph.Iso G G, and the colour count is
+    1 + Nat.ceil ((G.maxDegree : R) ^ (1 / (G.minDegree : R))). All results apply to finite graphs;
+    infinite graphs are not treated.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Independently checked against Challenge.lean using lean4export and comparator, audited with
+    leanchecker, verified to depend only on propext, Classical.choice, and Quot.sound, and built
+    with warningAsError and the Mathlib standard linter set enabled.
+
+alignment:
+  definitions:
+    - source: "Section 1.2 (Biconnected finite simple graph)"
+      lean: "Mathoverflow313558.IsBiconnected"
+      module: "Mathoverflow313558"
+      note: >-
+        A finite simple graph G on V is biconnected if |V| >= 3, G is connected, and every
+        vertex-deleted induced subgraph G - v is connected.
+    - source: "Section 1.1 (Distinguishing edge-colouring)"
+      lean: "Mathoverflow313558.IsDistinguishing"
+      module: "Mathoverflow313558"
+      note: >-
+        An edge-colouring c : Sym2 V -> Fin k is distinguishing for G if every graph automorphism
+        preserving c on all edges in G.edgeSet is the identity automorphism.
+    - source: "Section 1.2 (Monochromatic subgraph G_{c, a})"
+      lean: "Mathoverflow313558.colorSubgraph"
+      module: "Mathoverflow313558"
+      note: >-
+        The spanning subgraph of G consisting of all edges of G assigned colour a under c.
+    - source: "Section 1.2 (Blue-trunk structural invariant)"
+      lean: "Mathoverflow313558.HasBlueTrunk"
+      module: "Mathoverflow313558"
+      note: >-
+        Asserts that L = V \ I is nonempty and independent in G, every edge of top colour m has
+        both endpoints in I, and the top-colour subgraph induced on I is a tree.
+  statements:
+    - source: "Theorem 1.1 (Blue-trunk distinguishing colouring theorem)"
+      lean: "Mathoverflow313558.exists_distinguishing_of_maxDegree_le_pow"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        Every finite connected simple graph G with minDegree >= 2 and maxDegree <= m ^ minDegree
+        (for m >= 2) admits a distinguishing (m + 1)-edge-colouring with a blue trunk I.
+    - source: "Theorem 1.2 (Finite connected distinguishing index theorem)"
+      lean: "Mathoverflow313558.connected_distinguishing_le_one_add_ceil_rpow"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        Every finite connected simple graph G with minDegree >= 2 admits a distinguishing
+        edge-colouring with 1 + ceil(maxDegree^(1 / minDegree)) colours.
+    - source: "Theorem 1.3 (Distinguishing index of finite biconnected graphs)"
+      lean: "Mathoverflow313558.mathoverflow_313558"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        Every finite biconnected simple graph G admits a distinguishing edge-colouring with
+        1 + ceil(maxDegree^(1 / minDegree)) colours, answering MathOverflow question 313558.
+    - source: "Corollary 1.4(1) (Sharp exponential three-colour theorem)"
+      lean: "Mathoverflow313558.exponential_gap_distinguishing_le_three"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        Every finite connected simple graph G with minDegree >= 2 and maxDegree <= 2 ^ minDegree
+        admits a distinguishing 3-edge-colouring.
+    - source: "Corollary 1.4(2) (Finite connected regular three-colour bound)"
+      lean: "Mathoverflow313558.regular_distinguishing_le_three"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        Every finite connected d-regular simple graph with d >= 2 admits a distinguishing
+        3-edge-colouring.
+    - source: "Corollary 1.4(3) (Finite pendant-free square-root bound)"
+      lean: "Mathoverflow313558.pendantFree_distinguishing_le_one_add_ceil_sqrt"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        Every finite connected simple graph G with minDegree >= 2 admits a distinguishing
+        edge-colouring with 1 + ceil(sqrt(maxDegree)) colours.
+    - source: "Theorem 1.5 (Complete-bipartite sharpness window)"
+      lean: "Mathoverflow313558.completeBipartite_sharp_window"
+      module: "Mathoverflow313558"
+      status: "proved"
+      note: >-
+        For d >= 2, m >= 2, k >= 0, and q with m^k < d and m^d - k <= q <= m^d, K_{d, q} is
+        biconnected with minDegree = d, maxDegree = q, and 1 + ceil(q^(1 / d)) = m + 1, admits a
+        distinguishing (m + 1)-edge-colouring, and admits no distinguishing m-edge-colouring.

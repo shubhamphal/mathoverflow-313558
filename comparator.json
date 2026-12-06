@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow313558.exists_distinguishing_of_maxDegree_le_pow",
+    "Mathoverflow313558.connected_distinguishing_le_one_add_ceil_rpow",
+    "Mathoverflow313558.mathoverflow_313558",
+    "Mathoverflow313558.exponential_gap_distinguishing_le_three",
+    "Mathoverflow313558.regular_distinguishing_le_three",
+    "Mathoverflow313558.pendantFree_distinguishing_le_one_add_ceil_sqrt",
+    "Mathoverflow313558.completeBipartite_sharp_window"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
